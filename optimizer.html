@@ -30,6 +30,8 @@ td,th{padding:9px 4px;border-bottom:1px solid #405064;text-align:center}
 <div class="card">
 <h2>Вероятности матчей</h2>
 <p>Введи вероятности исходов из прогнозной модели. Сумма для каждого матча должна быть 100%.</p>
+<button id="import42" type="button" onclick="importFrom42()">ЗАГРУЗИТЬ ПРОГНОЗ ИЗ TotoPro 4.2</button>
+<p id="importStatus" class="small">Импорт берёт последний сохранённый тираж из локальной базы этого браузера.</p>
 <div class="row small"><b>№</b><b>1 (%)</b><b>X (%)</b><b>2 (%)</b></div>
 <div id="matches"></div>
 <button onclick="setDefaults()">Сбросить к 34 / 33 / 33</button>
@@ -62,11 +64,42 @@ function makeInputs(){
  }
  el('matches').innerHTML=html;
 }
+
+function importFrom42(){
+ try{
+  const raw=localStorage.getItem('alexd_totopro4_data_v2');
+  if(!raw) throw Error('База TotoPro 4.2 не найдена в этом браузере. Сначала открой 4.2, проанализируй 15 матчей и создай/сохрани пакет купонов.');
+  const db=JSON.parse(raw);
+  const draws=Array.isArray(db.savedDraws)?db.savedDraws:[];
+  const draw=[...draws].reverse().find(d=>Array.isArray(d.matches)&&d.matches.length===15);
+  if(!draw) throw Error('В базе нет сохранённого тиража из 15 матчей. В 4.2 сначала нажми «Проанализировать и собрать купоны».');
+  const values=draw.matches.map((m,i)=>{
+   const p=Array.isArray(m.blended)?m.blended:(Array.isArray(m.rawBlended)?m.rawBlended:null);
+   if(!p||p.length!==3||p.some(v=>!Number.isFinite(Number(v))||Number(v)<0)) throw Error('Некорректные вероятности в матче '+(i+1));
+   const sum=p.reduce((a,v)=>a+Number(v),0);
+   if(sum<=0) throw Error('Нулевая сумма вероятностей в матче '+(i+1));
+   return p.map(v=>100*Number(v)/sum);
+  });
+  values.forEach((p,i)=>p.forEach((v,j)=>el(`p${i}${j}`).value=Number(v.toFixed(2))));
+  values.forEach((p,i)=>{
+   const a=Number(el(`p${i}0`).value),b=Number(el(`p${i}1`).value);
+   el(`p${i}2`).value=(100-a-b).toFixed(2);
+  });
+  const stamp=draw.createdAt?new Date(draw.createdAt).toLocaleString():'дата не указана';
+  el('importStatus').textContent=`Загружено 15 матчей из TotoPro 4.2 · ${stamp}. Использованы итоговые вероятности blended.`;
+  el('status').textContent='Вероятности из 4.2 загружены. Теперь можно запускать оптимизацию.';
+ }catch(e){
+  el('importStatus').textContent=e.message;
+  el('status').textContent='Импорт не выполнен.';
+ }
+}
+
 function setDefaults(){
  for(let i=0;i<N;i++){
   [34,33,33].forEach((v,j)=>el(`p${i}${j}`).value=v);
  }
 }
+
 function getProbs(){
  let a=[];
  for(let i=0;i<N;i++){
@@ -79,15 +112,19 @@ function getProbs(){
  }
  return a;
 }
+
 function draw(p){
  let r=Math.random(),s=0;
  for(let j=0;j<3;j++){s+=p[j];if(r<s)return j;}
  return 2;
 }
+
 function code(a){return a.join('');}
+
 function utility(h){
  return h + 0.18*Math.max(0,h-9)**2;
 }
+
 function optimize(){
  const btn=el('run');
  try{
@@ -100,9 +137,8 @@ function optimize(){
     const S=600,C=400;
     let scenarios=Array.from({length:S},()=>probs.map(draw));
     let pool=new Map();
-    // Наиболее вероятная комбинация
     pool.set(code(probs.map(p=>p.indexOf(Math.max(...p)))),true);
-    // Кандидаты: вероятностная выборка с небольшим исследованием альтернатив
+
     while(pool.size<C){
      let a=probs.map(p=>{
       let q=p.map(x=>Math.pow(x,0.85));
@@ -113,8 +149,8 @@ function optimize(){
      });
      pool.set(code(a),true);
     }
+
     let candidates=[...pool.keys()].map(x=>x.split('').map(Number));
-    // Число совпадений каждого кандидата со всеми сценариями
     let hits=candidates.map(c=>{
      let arr=new Uint8Array(S);
      for(let s=0;s<S;s++){
@@ -124,8 +160,10 @@ function optimize(){
      }
      return arr;
     });
+
     let best=new Uint8Array(S);
     let used=new Set(),chosen=[];
+
     for(let k=0;k<Math.min(count,candidates.length);k++){
      let bi=-1,bscore=-Infinity;
      for(let c=0;c<candidates.length;c++){
@@ -138,28 +176,34 @@ function optimize(){
       if(score>bscore){bscore=score;bi=c;}
      }
      if(bi<0)break;
-     used.add(bi);chosen.push(candidates[bi]);
+     used.add(bi);
+     chosen.push(candidates[bi]);
      for(let s=0;s<S;s++)best[s]=Math.max(best[s],hits[bi][s]);
     }
-    // Распределение лучшего результата пакета в симуляциях
+
     let dist=Array(16).fill(0);
     for(let s=0;s<S;s++)dist[best[s]]++;
     let avg=best.reduce((a,b)=>a+b,0)/S;
+
     let html=`<div class="card"><h2>Результаты оптимизации</h2>
     <p>Создано купонов: <b>${chosen.length}</b></p>
     <h2 class="good">Средний лучший результат: ${avg.toFixed(2)} / 15</h2>
     <p>Оценка по ${S} смоделированным сценариям. Это не прогноз гарантированного результата.</p>
     <table><tr><th>Порог</th><th>Сценарии</th><th>Доля</th></tr>`;
+
     [9,10,11,12,13,14,15].forEach(t=>{
      let n=dist.slice(t).reduce((a,b)=>a+b,0);
      html+=`<tr><td>${t}+</td><td>${n}</td><td>${(100*n/S).toFixed(1)}%</td></tr>`;
     });
+
     html+=`</table></div><div class="card"><h2>Пакет купонов</h2>
     <p class="small">1 = хозяева · X = ничья · 2 = гости</p>`;
+
     chosen.forEach((c,i)=>{
      let line=c.map(x=>['1','X','2'][x]).join(';');
      html+=`<p>${i+1}. <b>${line}</b></p>`;
     });
+
     html+=`<button onclick="copyCoupons()">КОПИРОВАТЬ ВСЕ КУПОНЫ</button></div>`;
     el('results').innerHTML=html;
     window.generatedCoupons=chosen.map(c=>c.map(x=>['1','X','2'][x]).join(';'));
@@ -169,16 +213,23 @@ function optimize(){
   },50);
  }catch(e){el('status').textContent=e.message;}
 }
+
 function copyCoupons(){
  if(!window.generatedCoupons)return;
  let t=window.generatedCoupons.join('\n');
  if(navigator.clipboard&&navigator.clipboard.writeText){
   navigator.clipboard.writeText(t).then(()=>el('status').textContent='Купоны скопированы!');
  }else{
-  let a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove();
+  let a=document.createElement('textarea');
+  a.value=t;
+  document.body.appendChild(a);
+  a.select();
+  document.execCommand('copy');
+  a.remove();
   el('status').textContent='Купоны скопированы!';
  }
 }
+
 makeInputs();
 </script>
 </body>
