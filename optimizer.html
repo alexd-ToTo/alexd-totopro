@@ -1,0 +1,185 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TotoPro 4.3 Optimizer</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:16px;background:#101722;color:#e8edf5;font-family:Arial,sans-serif}
+h1{color:#55a5ff;font-size:25px}
+h2{font-size:18px}
+p{color:#aab6c6;line-height:1.5}
+.card{background:#202c3b;padding:14px;border-radius:12px;margin:12px 0}
+.row{display:grid;grid-template-columns:35px repeat(3,1fr);gap:7px;margin:8px 0;align-items:center}
+input{width:100%;min-width:0;padding:10px 4px;background:#111b29;color:white;border:1px solid #52647a;border-radius:7px;text-align:center}
+button{padding:13px;border:0;border-radius:9px;background:#1685e8;color:white;font-weight:bold;font-size:16px;width:100%;margin:7px 0}
+button:disabled{opacity:.5}
+.small{font-size:12px;color:#9baabd}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td,th{padding:9px 4px;border-bottom:1px solid #405064;text-align:center}
+.good{color:#65d68b}
+#status{color:#ffca68}
+</style>
+</head>
+<body>
+<h1>⚽ TotoPro 4.3</h1>
+<p>Portfolio Optimizer · Monte Carlo · 33 купона</p>
+
+<div class="card">
+<h2>Вероятности матчей</h2>
+<p>Введи вероятности исходов из прогнозной модели. Сумма для каждого матча должна быть 100%.</p>
+<div class="row small"><b>№</b><b>1 (%)</b><b>X (%)</b><b>2 (%)</b></div>
+<div id="matches"></div>
+<button onclick="setDefaults()">Сбросить к 34 / 33 / 33</button>
+</div>
+
+<div class="card">
+<h2>Параметры оптимизации</h2>
+<label>Количество купонов</label>
+<input id="count" type="number" value="33" min="1" max="100">
+<p class="small">Сценарии Monte Carlo: 600. Кандидаты: 400. Алгоритм максимизирует ожидаемое число совпадений лучшего купона в пакете с дополнительным весом высоких результатов.</p>
+<button id="run" onclick="optimize()">СОЗДАТЬ ПАКЕТ</button>
+<div id="status"></div>
+</div>
+
+<div id="results"></div>
+
+<script>
+const N=15;
+const el=id=>document.getElementById(id);
+
+function makeInputs(){
+ let html='';
+ for(let i=0;i<N;i++){
+  html+=`<div class="row">
+  <b>${i+1}</b>
+  <input type="number" min="0" max="100" value="34" id="p${i}0">
+  <input type="number" min="0" max="100" value="33" id="p${i}1">
+  <input type="number" min="0" max="100" value="33" id="p${i}2">
+  </div>`;
+ }
+ el('matches').innerHTML=html;
+}
+function setDefaults(){
+ for(let i=0;i<N;i++){
+  [34,33,33].forEach((v,j)=>el(`p${i}${j}`).value=v);
+ }
+}
+function getProbs(){
+ let a=[];
+ for(let i=0;i<N;i++){
+  let p=[0,1,2].map(j=>Number(el(`p${i}${j}`).value));
+  if(p.some(x=>!Number.isFinite(x)||x<0)||p.reduce((x,y)=>x+y,0)<=0)
+   throw Error('Проверь вероятности матча '+(i+1));
+  let s=p.reduce((x,y)=>x+y,0);
+  if(Math.abs(s-100)>0.01) throw Error('Сумма вероятностей матча '+(i+1)+' должна быть 100%.');
+  a.push(p.map(x=>x/s));
+ }
+ return a;
+}
+function draw(p){
+ let r=Math.random(),s=0;
+ for(let j=0;j<3;j++){s+=p[j];if(r<s)return j;}
+ return 2;
+}
+function code(a){return a.join('');}
+function utility(h){
+ return h + 0.18*Math.max(0,h-9)**2;
+}
+function optimize(){
+ const btn=el('run');
+ try{
+  const probs=getProbs();
+  const count=Math.max(1,Math.min(100,Number(el('count').value)||33));
+  btn.disabled=true;
+  el('status').textContent='Расчёт сценариев и оптимизация...';
+  setTimeout(()=>{
+   try{
+    const S=600,C=400;
+    let scenarios=Array.from({length:S},()=>probs.map(draw));
+    let pool=new Map();
+    // Наиболее вероятная комбинация
+    pool.set(code(probs.map(p=>p.indexOf(Math.max(...p)))),true);
+    // Кандидаты: вероятностная выборка с небольшим исследованием альтернатив
+    while(pool.size<C){
+     let a=probs.map(p=>{
+      let q=p.map(x=>Math.pow(x,0.85));
+      let sum=q.reduce((x,y)=>x+y,0);
+      q=q.map(x=>x/sum);
+      if(Math.random()<0.08) return Math.floor(Math.random()*3);
+      return draw(q);
+     });
+     pool.set(code(a),true);
+    }
+    let candidates=[...pool.keys()].map(x=>x.split('').map(Number));
+    // Число совпадений каждого кандидата со всеми сценариями
+    let hits=candidates.map(c=>{
+     let arr=new Uint8Array(S);
+     for(let s=0;s<S;s++){
+      let h=0;
+      for(let m=0;m<N;m++)if(c[m]===scenarios[s][m])h++;
+      arr[s]=h;
+     }
+     return arr;
+    });
+    let best=new Uint8Array(S);
+    let used=new Set(),chosen=[];
+    for(let k=0;k<Math.min(count,candidates.length);k++){
+     let bi=-1,bscore=-Infinity;
+     for(let c=0;c<candidates.length;c++){
+      if(used.has(c))continue;
+      let score=0;
+      for(let s=0;s<S;s++){
+       let h=Math.max(best[s],hits[c][s]);
+       score+=utility(h)-utility(best[s]);
+      }
+      if(score>bscore){bscore=score;bi=c;}
+     }
+     if(bi<0)break;
+     used.add(bi);chosen.push(candidates[bi]);
+     for(let s=0;s<S;s++)best[s]=Math.max(best[s],hits[bi][s]);
+    }
+    // Распределение лучшего результата пакета в симуляциях
+    let dist=Array(16).fill(0);
+    for(let s=0;s<S;s++)dist[best[s]]++;
+    let avg=best.reduce((a,b)=>a+b,0)/S;
+    let html=`<div class="card"><h2>Результаты оптимизации</h2>
+    <p>Создано купонов: <b>${chosen.length}</b></p>
+    <h2 class="good">Средний лучший результат: ${avg.toFixed(2)} / 15</h2>
+    <p>Оценка по ${S} смоделированным сценариям. Это не прогноз гарантированного результата.</p>
+    <table><tr><th>Порог</th><th>Сценарии</th><th>Доля</th></tr>`;
+    [9,10,11,12,13,14,15].forEach(t=>{
+     let n=dist.slice(t).reduce((a,b)=>a+b,0);
+     html+=`<tr><td>${t}+</td><td>${n}</td><td>${(100*n/S).toFixed(1)}%</td></tr>`;
+    });
+    html+=`</table></div><div class="card"><h2>Пакет купонов</h2>
+    <p class="small">1 = хозяева · X = ничья · 2 = гости</p>`;
+    chosen.forEach((c,i)=>{
+     let line=c.map(x=>['1','X','2'][x]).join(';');
+     html+=`<p>${i+1}. <b>${line}</b></p>`;
+    });
+    html+=`<button onclick="copyCoupons()">КОПИРОВАТЬ ВСЕ КУПОНЫ</button></div>`;
+    el('results').innerHTML=html;
+    window.generatedCoupons=chosen.map(c=>c.map(x=>['1','X','2'][x]).join(';'));
+    el('status').textContent='Оптимизация завершена.';
+   }catch(e){el('status').textContent=e.message;}
+   btn.disabled=false;
+  },50);
+ }catch(e){el('status').textContent=e.message;}
+}
+function copyCoupons(){
+ if(!window.generatedCoupons)return;
+ let t=window.generatedCoupons.join('\n');
+ if(navigator.clipboard&&navigator.clipboard.writeText){
+  navigator.clipboard.writeText(t).then(()=>el('status').textContent='Купоны скопированы!');
+ }else{
+  let a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove();
+  el('status').textContent='Купоны скопированы!';
+ }
+}
+makeInputs();
+</script>
+</body>
+</html>
