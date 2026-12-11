@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   collect:
@@ -27,8 +27,19 @@ jobs:
           FORESPORTIA_API_KEY: ${{ secrets.FORESPORTIA_API_KEY }}
         run: python collector.py
 
-      - name: Save collected data
-        if: success()
+      - name: Commit daily JSON
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add today_data.json
+          if git diff --cached --quiet; then
+            echo "No changes in today_data.json"
+          else
+            git commit -m "Update daily ForeSportia data"
+            git push
+          fi
+
+      - name: Upload JSON artifact
         uses: actions/upload-artifact@v4
         with:
           name: totopro-today-data
