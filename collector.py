@@ -35,6 +35,7 @@ def normalize_probabilities(probabilities):
         return None
 
     total = sum(values)
+
     if total <= 0:
         return None
 
@@ -42,7 +43,11 @@ def normalize_probabilities(probabilities):
         values = [v * 100 for v in values]
 
     total = sum(values)
-    return [round(v * 100 / total, 4) for v in values]
+
+    return [
+        round(v * 100 / total, 4)
+        for v in values
+    ]
 
 
 def shannon_entropy(probabilities):
@@ -50,8 +55,10 @@ def shannon_entropy(probabilities):
         return None
 
     entropy = 0.0
+
     for value in probabilities:
         p = value / 100.0
+
         if p > 0:
             entropy -= p * math.log2(p)
 
@@ -59,12 +66,17 @@ def shannon_entropy(probabilities):
 
 
 def safe_dict(value):
-    return value if isinstance(value, dict) else {}
+    if isinstance(value, dict):
+        return value
+
+    return {}
 
 
 def normalize_league(league):
     if isinstance(league, str):
-        return {"name": league}
+        return {
+            "name": league
+        }
 
     if isinstance(league, dict):
         return {
@@ -79,14 +91,19 @@ def normalize_league(league):
 
 def fetch_today():
     if not API_KEY:
-        raise RuntimeError("FORESPORTIA_API_KEY is not configured")
+        raise RuntimeError(
+            "FORESPORTIA_API_KEY is not configured"
+        )
+
+    print("Requesting standard ForeSportia endpoint")
+    print("Endpoint:", API_URL)
 
     request = Request(
-        API_URL + "?include_unreliable=true",
+        API_URL,
         headers={
             "X-API-Key": API_KEY,
             "Accept": "application/json",
-            "User-Agent": "TotoPro-Collector/2.0"
+            "User-Agent": "TotoPro-Collector/2.1"
         },
         method="GET"
     )
@@ -96,22 +113,28 @@ def fetch_today():
         body = response.read().decode("utf-8")
 
     if status != 200:
-        raise RuntimeError(f"ForeSportia HTTP status: {status}")
+        raise RuntimeError(
+            f"Unexpected HTTP status: {status}"
+        )
 
     try:
         payload = json.loads(body)
     except json.JSONDecodeError as error:
-        raise RuntimeError(f"Invalid JSON from API: {error}")
+        raise RuntimeError(
+            f"Invalid JSON from ForeSportia: {error}"
+        )
 
     if not isinstance(payload, dict):
-        raise RuntimeError("Unexpected API response: expected JSON object")
+        raise RuntimeError(
+            "Unexpected API response: expected JSON object"
+        )
 
     matches = payload.get("matches")
 
     if not isinstance(matches, list):
-        keys = ", ".join(payload.keys())
         raise RuntimeError(
-            f"API response has no matches array. Returned fields: {keys}"
+            "API response does not contain a matches array. "
+            f"Fields received: {list(payload.keys())}"
         )
 
     return payload, matches
@@ -131,12 +154,15 @@ def normalize_match(match):
         match.get("probabilities")
     )
 
-    league = normalize_league(match.get("league"))
-    confidence = safe_dict(match.get("confidence"))
-    context = safe_dict(match.get("context"))
-    ranking = safe_dict(match.get("ranking"))
+    league = normalize_league(
+        match.get("league")
+    )
 
-    return {
+    confidence = match.get("confidence")
+    context = match.get("context")
+    ranking = match.get("ranking")
+
+    result = {
         "home": str(home),
         "away": str(away),
         "source": "ForeSportia",
@@ -146,21 +172,34 @@ def normalize_match(match):
             or match.get("kickoff")
             or match.get("kickoff_local")
         ),
-        "competition": league.get("name") if league else None,
+        "competition": (
+            league.get("name")
+            if league
+            else None
+        ),
         "league": league,
         "ext_probs": probabilities,
         "entropy": shannon_entropy(probabilities),
-        "probability_uncertainty": match.get("probability_uncertainty"),
-        "confidence": confidence or match.get("confidence"),
-        "context": context or None,
-        "ranking": ranking or None,
+        "probability_uncertainty": match.get(
+            "probability_uncertainty"
+        ),
+        "confidence": confidence,
+        "context": safe_dict(context) or None,
+        "ranking": safe_dict(ranking) or None,
         "status": match.get("status"),
-        "availability": match.get("availability")
+        "availability": match.get("availability"),
+        "markets": match.get("markets"),
+        "pick": match.get("pick")
     }
+
+    return result
 
 
 def save_json(data):
-    OUTPUT.parent.mkdir(parents=True, exist_ok=True)
+    OUTPUT.parent.mkdir(
+        parents=True,
+        exist_ok=True
+    )
 
     fd, temporary_path = tempfile.mkstemp(
         prefix="today_data_",
@@ -169,7 +208,11 @@ def save_json(data):
     )
 
     try:
-        with os.fdopen(fd, "w", encoding="utf-8") as file:
+        with os.fdopen(
+            fd,
+            "w",
+            encoding="utf-8"
+        ) as file:
             json.dump(
                 data,
                 file,
@@ -178,7 +221,10 @@ def save_json(data):
                 allow_nan=False
             )
 
-        os.replace(temporary_path, OUTPUT)
+        os.replace(
+            temporary_path,
+            OUTPUT
+        )
 
     finally:
         if os.path.exists(temporary_path):
@@ -186,8 +232,11 @@ def save_json(data):
 
 
 def main():
-    print("TotoPro ForeSportia Collector v2.0")
-    print("Timezone:", TIMEZONE)
+    print("================================")
+    print("TotoPro ForeSportia Collector")
+    print("Version: 2.1")
+    print("Timezone: Europe/Istanbul")
+    print("================================")
 
     payload, source_matches = fetch_today()
 
@@ -202,40 +251,47 @@ def main():
         else:
             skipped += 1
 
+    if normalized:
+        diagnostic = "OK: matches received"
+    elif not source_matches:
+        diagnostic = "API returned an empty matches array"
+    else:
+        diagnostic = "Matches received but not normalized"
+
     result = {
         "date": payload.get("date"),
         "timezone": payload.get("timezone"),
-        "generated_at": datetime.now(timezone.utc).isoformat(),
-        "generated_at_turkey": datetime.now(TIMEZONE).isoformat(),
+        "generated_at": datetime.now(
+            timezone.utc
+        ).isoformat(),
+        "generated_at_turkey": datetime.now(
+            TIMEZONE
+        ).isoformat(),
         "source": "ForeSportia",
         "data_version": payload.get("data_version"),
         "api_matches_received": len(source_matches),
         "count": len(normalized),
         "skipped": skipped,
-        "diagnostic": (
-            "OK: matches received"
-            if normalized
-            else "API returned an empty matches array"
-            if not source_matches
-            else "Matches received but could not be normalized"
-        ),
+        "diagnostic": diagnostic,
         "matches": normalized
     }
 
     save_json(result)
 
+    print("--------------------------------")
     print("API matches received:", len(source_matches))
     print("Matches normalized:", len(normalized))
     print("Skipped:", skipped)
-    print("Diagnostic:", result["diagnostic"])
+    print("Diagnostic:", diagnostic)
     print("JSON saved:", OUTPUT)
+    print("--------------------------------")
 
     for match in normalized:
         print(
             match["home"],
             "-",
             match["away"],
-            "|",
+            "| 1-X-2:",
             match["ext_probs"]
         )
 
@@ -243,19 +299,33 @@ def main():
 if __name__ == "__main__":
     try:
         main()
+
     except HTTPError as error:
         print(
             f"ForeSportia HTTP error: {error.code}",
             file=sys.stderr
         )
+
         try:
-            print(error.read().decode("utf-8"), file=sys.stderr)
+            print(
+                error.read().decode("utf-8"),
+                file=sys.stderr
+            )
         except Exception:
             pass
+
         sys.exit(1)
+
     except URLError as error:
-        print(f"ForeSportia connection error: {error}", file=sys.stderr)
+        print(
+            f"ForeSportia connection error: {error}",
+            file=sys.stderr
+        )
         sys.exit(1)
+
     except Exception as error:
-        print(f"Collector error: {error}", file=sys.stderr)
+        print(
+            f"Collector error: {error}",
+            file=sys.stderr
+        )
         sys.exit(1)
