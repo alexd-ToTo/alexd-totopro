@@ -1,7 +1,219 @@
 {
   "source": "FootyWow public match centre",
-  "updated_at": null,
-  "count": 0,
-  "matches": [],
-  "note": "Feed will be populated by the GitHub Actions workflow after it is installed and run. No ratings are fabricated."
+  "source_url": "https://footywow.com/football-elo-match-center/",
+  "updated_at": "2026-12-11T19:48:54.980229+00:00",
+  "count": 30,
+  "matches": [
+    {
+      "home": "Al-Ittihad FC",
+      "away": "Al-Ahli Jeddah",
+      "home_elo": 1672.6,
+      "away_elo": 1729.9,
+      "fixture_url": "https://footywow.com/fixtures/1603102-al-ittihad-fc-vs-al-ahli-jeddah/"
+    },
+    {
+      "home": "Blida",
+      "away": "RC Kouba",
+      "home_elo": 1588.1,
+      "away_elo": 1620.7,
+      "fixture_url": "https://footywow.com/fixtures/1551620-slovan-bratislava-vs-dunajska-streda/"
+    },
+    {
+      "home": "Blida",
+      "away": "RC Kouba",
+      "home_elo": 1588.1,
+      "away_elo": 1620.7,
+      "fixture_url": "https://footywow.com/fixtures/1593185-bayern-munich-w-vs-nurnberg-w/"
+    },
+    {
+      "home": "Blida",
+      "away": "RC Kouba",
+      "home_elo": 1588.1,
+      "away_elo": 1620.7,
+      "fixture_url": "https://footywow.com/fixtures/1654385-blida-vs-rc-kouba/"
+    },
+    {
+      "home": "Blida",
+      "away": "RC Kouba",
+      "home_elo": 1588.1,
+      "away_elo": 1620.7,
+      "fixture_url": "https://footywow.com/fixtures/1597839-leca-vs-paredes/"
+    },
+    {
+      "home": "Blida",
+      "away": "RC Kouba",
+      "home_elo": 1588.1,
+      "away_elo": 1620.7,
+      "fixture_url": "https://footywow.com/fixtures/1593382-iraklis-1908-vs-aris-thessalonikis/"
+    },
+    {
+      "home": "Blida",
+      "away": "RC Kouba",
+      "home_elo": 1588.1,
+      "away_elo": 1620.7,
+      "fixture_url": "https://footywow.com/fixtures/1584109-rot-wei-essen-vs-msv-duisburg/"
+    },
+    {
+      "home": "Blida",
+      "away": "RC Kouba",
+      "home_elo": 1588.1,
+      "away_elo": 1620.7,
+      "fixture_url": "https://footywow.com/fixtures/1557510-crystal-palace-vs-manchester-united/"
+    },
+    {
+      "home": "Blida",
+      "away": "RC Kouba",
+      "home_elo": 1588.1,
+      "away_elo": 1620.7,
+      "fixture_url": "https://footywow.com/fixtures/1655702-bucaramanga-vs-santa-fe/"
+    },
+    {
+      "home": "Blida",
+      "away": "RC Kouba",
+      "home_elo": 1588.1,
+      "away_elo": 1620.7,
+      "fixture_url": "https://footywow.com/fixtures/1648827-marsaxlokk-vs-floriana/"
+    },
+    {
+      "home": "Blida",
+      "away": "RC Kouba",
+      "home_elo": 1588.1,
+      "away_elo": 1620.7,
+      "fixture_url": "https://footywow.com/fixtures/1494830-fredrikstad-vs-molde/"
+    },
+    {
+      "home": "Blida",
+      "away": "RC Kouba",
+      "home_elo": 1588.1,
+      "away_elo": 1620.7,
+      "fixture_url": "https://footywow.com/fixtures/1572162-eibar-ii-vs-sestao-river/"
+    },
+    {
+      "home": "Blida",
+      "away": "RC Kouba",
+      "home_elo": 1588.1,
+      "away_elo": 1620.7,
+      "fixture_url": "https://footywow.com/fixtures/1593386-paok-vs-panathinaikos/"
+    },
+    {
+      "home": "Blida",
+      "away": "RC Kouba",
+      "home_elo": 1588.1,
+      "away_elo": 1620.7,
+      "fixture_url": "https://footywow.com/fixtures/1651271-al-riffa-vs-muharraq/"
+    },
+    {
+      "home": "Blida",
+      "away": "RC Kouba",
+      "home_elo": 1588.1,
+      "away_elo": 1620.7,
+      "fixture_url": "https://footywow.com/fixtures/1636387-borac-banja-luka-vs-riga/"
+    },
+    {
+      "home": "Blida",
+      "away": "RC Kouba",
+      "home_elo": 1588.1,
+      "away_elo": 1620.7,
+      "fixture_url": "https://footywow.com/fixtures/1636436-kauno-zalgiris-vs-sc-freiburg/"
+    },
+    {
+      "home": "Blida",
+      "away": "RC Kouba",
+      "home_elo": 1588.1,
+      "away_elo": 1620.7,
+      "fixture_url": "https://footywow.com/fixtures/1636461-pafos-vs-heart-of-midlothian/"
+    },
+    {
+      "home": "Blida",
+      "away": "RC Kouba",
+      "home_elo": 1588.1,
+      "away_elo": 1620.7,
+      "fixture_url": "https://footywow.com/fixtures/1591720-1461-trabzon-fk-vs-beyoglu-yeni-cars/"
+    },
+    {
+      "home": "Blida",
+      "away": "RC Kouba",
+      "home_elo": 1588.1,
+      "away_elo": 1620.7,
+      "fixture_url": "https://footywow.com/fixtures/1638298-bayern-munich-w-vs-barcelona-w/"
+    },
+    {
+      "home": "Blida",
+      "away": "RC Kouba",
+      "home_elo": 1588.1,
+      "away_elo": 1620.7,
+      "fixture_url": "https://footywow.com/fixtures/1556187-sanfrecce-hiroshima-vs-kashima/"
+    },
+    {
+      "home": "Blida",
+      "away": "RC Kouba",
+      "home_elo": 1588.1,
+      "away_elo": 1620.7,
+      "fixture_url": "https://footywow.com/fixtures/1639817-universidad-catolica-vs-ldu-de-quito/"
+    },
+    {
+      "home": "Blida",
+      "away": "RC Kouba",
+      "home_elo": 1588.1,
+      "away_elo": 1620.7,
+      "fixture_url": "https://footywow.com/fixtures/1556159-kashima-vs-machida-zelvia/"
+    },
+    {
+      "home": "Blida",
+      "away": "RC Kouba",
+      "home_elo": 1588.1,
+      "away_elo": 1620.7,
+      "fixture_url": "https://footywow.com/fixtures/1654375-granada-cf-vs-athletic-club/"
+    },
+    {
+      "home": "Carabobo FC",
+      "away": "Deportivo Tachira FC",
+      "home_elo": 1615.0,
+      "away_elo": 1668.5,
+      "fixture_url": "https://footywow.com/fixtures/1653793-carabobo-fc-vs-deportivo-tachira-fc/"
+    },
+    {
+      "home": "CD Motagua",
+      "away": "CD Marathon",
+      "home_elo": 1613.1,
+      "away_elo": 1635.9,
+      "fixture_url": "https://footywow.com/fixtures/1654464-cd-motagua-vs-cd-marathon/"
+    },
+    {
+      "home": "Curzon Ashton",
+      "away": "Cleethorpes Town",
+      "home_elo": 1578.8,
+      "away_elo": 1603.0,
+      "fixture_url": "https://footywow.com/fixtures/1596584-curzon-ashton-vs-cleethorpes-town/"
+    },
+    {
+      "home": "Ipswich",
+      "away": "Newcastle",
+      "home_elo": 1570.8,
+      "away_elo": 1594.7,
+      "fixture_url": "https://footywow.com/fixtures/1557513-ipswich-vs-newcastle/"
+    },
+    {
+      "home": "LDF",
+      "away": "Matlama",
+      "home_elo": 1600.1,
+      "away_elo": 1647.6,
+      "fixture_url": "https://footywow.com/fixtures/1655342-ldf-vs-matlama/"
+    },
+    {
+      "home": "Wisla Plock",
+      "away": "Raków Częstochowa",
+      "home_elo": 1592.9,
+      "away_elo": 1606.4,
+      "fixture_url": "https://footywow.com/fixtures/1553262-wisla-plock-vs-rakow-czestochowa/"
+    },
+    {
+      "home": "Çorum FK",
+      "away": "Amed",
+      "home_elo": 1596.2,
+      "away_elo": 1654.1,
+      "fixture_url": "https://footywow.com/fixtures/1584494-corum-fk-vs-amed/"
+    }
+  ],
+  "note": "Only paired public pre-match Elo values are included. Missing or ambiguous fixtures are omitted."
 }
