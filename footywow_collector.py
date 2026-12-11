@@ -1,113 +1,202 @@
 #!/usr/bin/env python3
-"""Collect pre-match FootyWow Elo ratings for upcoming fixtures.
+"""Collect fixture-specific pre-match Elo ratings from FootyWow public pages.
 
-The site does not expose a documented public API. This collector reads its
-public server-rendered match-centre HTML and only emits records where two team
-names and two Elo ratings can be paired unambiguously. Missing data stays
-missing; no synthetic ratings are created.
+Important safety rule: never take team names/Elo from a broad match-centre
+ancestor. Each fixture is fetched and parsed independently, and its title
+must agree with the two team names in that fixture URL before Elo is accepted.
 """
 from __future__ import annotations
-import json, re, sys, time
+
+import json
+import re
+import sys
+import time
+import unicodedata
 from datetime import datetime, timezone
 from pathlib import Path
-from urllib.parse import urljoin
+from urllib.parse import urljoin, urlparse
+
 import requests
 from bs4 import BeautifulSoup
 
 BASE = "https://footywow.com"
 MATCH_CENTRE = BASE + "/football-elo-match-center/"
 OUT = Path("footywow_elo.json")
-HEADERS = {"User-Agent": "Mozilla/5.0 (compatible; TotoPro-Elo-Collector/1.0)",
-           "Accept": "text/html,application/xhtml+xml"}
-ELO_RE = re.compile(r"\bElo\s*[:：]?\s*([0-9]{3,4}(?:[.,][0-9]+)?)", re.I)
+HEADERS = {
+    "User-Agent": "Mozilla/5.0 (compatible; TotoPro-Elo-Collector/2.0)",
+    "Accept": "text/html,application/xhtml+xml",
+}
+TIMEOUT = 25
+REQUEST_PAUSE = 0.15
+ELO_RE = re.compile(r"Elo\s*[:：]?\s*([0-9]{3,4}(?:[.,][0-9]+)?)", re.I)
 
 
 def get(url: str) -> str:
-    r = requests.get(url, headers=HEADERS, timeout=25)
-    r.raise_for_status()
-    return r.text
+    response = requests.get(url, headers=HEADERS, timeout=TIMEOUT)
+    response.raise_for_status()
+    return response.text
 
 
-def clean_num(s: str) -> float:
-    return float(s.replace(",", "."))
+def norm(value: str) -> str:
+    value = unicodedata.normalize("NFKD", value)
+    value = "".join(ch for ch in value if not unicodedata.combining(ch))
+    value = value.lower().replace("&", " and ")
+    value = re.sub(r"[^a-z0-9]+", " ", value)
+    return re.sub(r"\s+", " ", value).strip()
 
 
-def card_for_fixture(link):
-    """Find the smallest ancestor containing fixture link, 2 team links and 2 Elo values."""
-    node = link
-    for _ in range(9):
-        node = node.parent
-        if node is None:
-            break
-        team_links = []
-        for a in node.select('a[href*="/teams/"]'):
-            name = a.get_text(" ", strip=True)
-            if name and name not in team_links:
-                team_links.append(name)
-        text = node.get_text(" ", strip=True)
-        ratings = [clean_num(x) for x in ELO_RE.findall(text)]
-        if len(team_links) >= 2 and len(ratings) >= 2:
-            return team_links[:2], ratings[:2], node
-    return [], [], None
-
-
-def slug_teams(href: str):
-    m = re.search(r"/fixtures/\d+-([^/?#]+?)-vs-([^/?#]+)/?", href)
-    if not m:
+def teams_from_fixture_url(url: str) -> tuple[str, str] | None:
+    path = urlparse(url).path
+    match = re.search(r"/fixtures/\d+-([^/]+?)-vs-([^/]+)/?$", path, re.I)
+    if not match:
         return None
-    def title(slug):
+
+    def label(slug: str) -> str:
         return re.sub(r"\s+", " ", slug.replace("-", " ")).strip()
-    return title(m.group(1)), title(m.group(2))
+
+    return label(match.group(1)), label(match.group(2))
 
 
-def collect():
-    page = get(MATCH_CENTRE)
-    soup = BeautifulSoup(page, "html.parser")
-    records = {}
-    for link in soup.select('a[href*="/fixtures/"]'):
-        href = urljoin(BASE, link.get("href", ""))
-        if not re.search(r"/fixtures/\d+-", href):
+def title_matches_fixture(title: str, home: str, away: str) -> bool:
+    """Require both URL-derived team labels to occur in this page's title."""
+    title_n = norm(title)
+    home_n, away_n = norm(home), norm(away)
+    return bool(home_n and away_n and home_n in title_n and away_n in title_n)
+
+
+def parse_fixture_page(url: str, html: str) -> dict | None:
+    teams = teams_from_fixture_url(url)
+    if not teams:
+        return None
+    home, away = teams
+
+    soup = BeautifulSoup(html, "html.parser")
+    title_tag = soup.find("h1") or soup.find("title")
+    page_title = title_tag.get_text(" ", strip=True) if title_tag else ""
+    if not title_matches_fixture(page_title, home, away):
+        return None
+
+    # Elo values are read only from this fixture's own page. The first two
+    # Elo labels are the home and away header ratings on FootyWow fixture pages.
+    page_text = soup.get_text(" ", strip=True)
+    values = [float(v.replace(",", ".")) for v in ELO_RE.findall(page_text)[:2]]
+    if len(values) != 2:
+        return None
+
+    home_elo, away_elo = values
+    if not all(800 <= value <= 2400 for value in values):
+        return None
+
+    return {
+        "home": home,
+        "away": away,
+        "home_elo": round(home_elo, 1),
+        "away_elo": round(away_elo, 1),
+        "fixture_url": url,
+        "page_title": page_title,
+    }
+
+
+def collect() -> int:
+    centre_html = get(MATCH_CENTRE)
+    centre = BeautifulSoup(centre_html, "html.parser")
+
+    fixture_urls: list[str] = []
+    seen_urls: set[str] = set()
+    for anchor in centre.select('a[href*="/fixtures/"]'):
+        href = urljoin(BASE, anchor.get("href", ""))
+        if not re.search(r"/fixtures/\d+-[^/]+-vs-[^/]+", urlparse(href).path, re.I):
             continue
-        teams, ratings, card = card_for_fixture(link)
-        if len(teams) < 2 or len(ratings) < 2:
-            # Fallback to the fixture slug for names, but only if two Elo values
-            # are still visible in the same fixture card.
-            if not card or len(ratings) < 2:
-                continue
-            teams = slug_teams(href) or []
-        if len(teams) < 2:
+        # Strip fragments/query strings; keep canonical trailing slash.
+        parsed = urlparse(href)
+        canonical = f"{parsed.scheme}://{parsed.netloc}{parsed.path}"
+        if canonical not in seen_urls:
+            seen_urls.add(canonical)
+            fixture_urls.append(canonical)
+
+    records: list[dict] = []
+    rejected = 0
+    seen_ids: set[str] = set()
+
+    for fixture_url in fixture_urls:
+        fixture_id_match = re.search(r"/fixtures/(\d+)-", urlparse(fixture_url).path)
+        fixture_id = fixture_id_match.group(1) if fixture_id_match else fixture_url
+        if fixture_id in seen_ids:
             continue
-        home_elo, away_elo = ratings[0], ratings[1]
-        if not (800 <= home_elo <= 2400 and 800 <= away_elo <= 2400):
-            continue
-        key = href.split("#", 1)[0]
-        records[key] = {
-            "home": teams[0], "away": teams[1],
-            "home_elo": round(home_elo, 1), "away_elo": round(away_elo, 1),
-            "fixture_url": key,
-        }
-    matches = sorted(records.values(), key=lambda x: (x["home"].lower(), x["away"].lower()))
+        seen_ids.add(fixture_id)
+
+        try:
+            fixture_html = get(fixture_url)
+            record = parse_fixture_page(fixture_url, fixture_html)
+            if record is None:
+                rejected += 1
+            else:
+                records.append(record)
+        except requests.RequestException as exc:
+            rejected += 1
+            print(f"WARNING: fixture fetch failed: {fixture_url} ({exc})", file=sys.stderr)
+
+        time.sleep(REQUEST_PAUSE)
+
+    # Final duplicate guard: same fixture URL or same fixture id is emitted once.
+    unique: dict[str, dict] = {}
+    for record in records:
+        match = re.search(r"/fixtures/(\d+)-", urlparse(record["fixture_url"]).path)
+        key = match.group(1) if match else record["fixture_url"]
+        unique[key] = record
+
+    matches = sorted(
+        unique.values(),
+        key=lambda item: (item["home"].casefold(), item["away"].casefold()),
+    )
+
     payload = {
-        "source": "FootyWow public match centre",
+        "source": "FootyWow public fixture pages",
         "source_url": MATCH_CENTRE,
         "updated_at": datetime.now(timezone.utc).isoformat(),
         "count": len(matches),
+        "rejected_count": rejected,
         "matches": matches,
-        "note": "Only paired public pre-match Elo values are included. Missing or ambiguous fixtures are omitted.",
+        "note": (
+            "Each Elo pair was extracted from its own fixture page. "
+            "The fixture page title was checked against the fixture URL teams. "
+            "Ambiguous, mismatched, unavailable or missing ratings are omitted."
+        ),
     }
     OUT.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
-    print(f"FootyWow fixtures with paired Elo: {len(matches)}")
+    print(f"FootyWow fixture links found: {len(fixture_urls)}")
+    print(f"FootyWow fixtures with verified paired Elo: {len(matches)}")
+    print(f"FootyWow fixtures rejected/skipped: {rejected}")
+
     if not matches:
-        print("WARNING: no fixtures parsed; JSON is empty. Check source HTML before relying on this feed.")
+        print(
+            "WARNING: no verified Elo pairs were collected. "
+            "The JSON has count=0; do not use this feed in TotoPro.",
+            file=sys.stderr,
+        )
     return len(matches)
 
 
 if __name__ == "__main__":
     try:
-        collect()
+        count = collect()
+        if count == 0:
+            sys.exit(2)
     except Exception as exc:
         print(f"FootyWow collector failed: {exc}", file=sys.stderr)
-        # Keep a valid explicit empty file rather than stale or fabricated ratings.
-        OUT.write_text(json.dumps({"source": "FootyWow", "updated_at": datetime.now(timezone.utc).isoformat(),
-                                   "count": 0, "matches": [], "error": str(exc)}, ensure_ascii=False, indent=2), encoding="utf-8")
+        OUT.write_text(
+            json.dumps(
+                {
+                    "source": "FootyWow",
+                    "updated_at": datetime.now(timezone.utc).isoformat(),
+                    "count": 0,
+                    "rejected_count": 0,
+                    "matches": [],
+                    "error": str(exc),
+                },
+                ensure_ascii=False,
+                indent=2,
+            ),
+            encoding="utf-8",
+        )
         sys.exit(1)
