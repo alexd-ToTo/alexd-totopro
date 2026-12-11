@@ -1,219 +1,250 @@
 {
-  "source": "FootyWow public match centre",
+  "source": "FootyWow public fixture pages",
   "source_url": "https://footywow.com/football-elo-match-center/",
-  "updated_at": "2026-12-11T19:48:54.980229+00:00",
+  "updated_at": "2026-12-11T19:58:14.501739+00:00",
   "count": 30,
+  "rejected_count": 0,
   "matches": [
     {
-      "home": "Al-Ittihad FC",
-      "away": "Al-Ahli Jeddah",
-      "home_elo": 1672.6,
-      "away_elo": 1729.9,
-      "fixture_url": "https://footywow.com/fixtures/1603102-al-ittihad-fc-vs-al-ahli-jeddah/"
+      "home": "1461 trabzon fk",
+      "away": "beyoglu yeni cars",
+      "home_elo": 1581.0,
+      "away_elo": 1613.0,
+      "fixture_url": "https://footywow.com/fixtures/1591720-1461-trabzon-fk-vs-beyoglu-yeni-cars/",
+      "page_title": "1461 Trabzon FK vs Beyoğlu Yeni Çarşı prediction"
     },
     {
-      "home": "Blida",
-      "away": "RC Kouba",
-      "home_elo": 1588.1,
-      "away_elo": 1620.7,
-      "fixture_url": "https://footywow.com/fixtures/1551620-slovan-bratislava-vs-dunajska-streda/"
+      "home": "al ittihad fc",
+      "away": "al ahli jeddah",
+      "home_elo": 1673.0,
+      "away_elo": 1730.0,
+      "fixture_url": "https://footywow.com/fixtures/1603102-al-ittihad-fc-vs-al-ahli-jeddah/",
+      "page_title": "Al-Ittihad FC 1-1 Al-Ahli Jeddah: post-match analysis and prediction review"
     },
     {
-      "home": "Blida",
-      "away": "RC Kouba",
-      "home_elo": 1588.1,
-      "away_elo": 1620.7,
-      "fixture_url": "https://footywow.com/fixtures/1593185-bayern-munich-w-vs-nurnberg-w/"
+      "home": "al riffa",
+      "away": "muharraq",
+      "home_elo": 1631.0,
+      "away_elo": 1667.0,
+      "fixture_url": "https://footywow.com/fixtures/1651271-al-riffa-vs-muharraq/",
+      "page_title": "Al Riffa vs Muharraq prediction"
     },
     {
-      "home": "Blida",
-      "away": "RC Kouba",
-      "home_elo": 1588.1,
-      "away_elo": 1620.7,
-      "fixture_url": "https://footywow.com/fixtures/1654385-blida-vs-rc-kouba/"
+      "home": "bayern munich w",
+      "away": "barcelona w",
+      "home_elo": 1911.0,
+      "away_elo": 1923.0,
+      "fixture_url": "https://footywow.com/fixtures/1638298-bayern-munich-w-vs-barcelona-w/",
+      "page_title": "Bayern Munich W vs Barcelona W prediction"
     },
     {
-      "home": "Blida",
-      "away": "RC Kouba",
-      "home_elo": 1588.1,
-      "away_elo": 1620.7,
-      "fixture_url": "https://footywow.com/fixtures/1597839-leca-vs-paredes/"
+      "home": "bayern munich w",
+      "away": "nurnberg w",
+      "home_elo": 1911.0,
+      "away_elo": 1460.0,
+      "fixture_url": "https://footywow.com/fixtures/1593185-bayern-munich-w-vs-nurnberg-w/",
+      "page_title": "Bayern Munich W 5-0 Nürnberg W: post-match analysis and prediction review"
     },
     {
-      "home": "Blida",
-      "away": "RC Kouba",
-      "home_elo": 1588.1,
-      "away_elo": 1620.7,
-      "fixture_url": "https://footywow.com/fixtures/1593382-iraklis-1908-vs-aris-thessalonikis/"
+      "home": "blida",
+      "away": "rc kouba",
+      "home_elo": 1588.0,
+      "away_elo": 1621.0,
+      "fixture_url": "https://footywow.com/fixtures/1654385-blida-vs-rc-kouba/",
+      "page_title": "Blida 0-1 RC Kouba: post-match analysis and prediction review"
     },
     {
-      "home": "Blida",
-      "away": "RC Kouba",
-      "home_elo": 1588.1,
-      "away_elo": 1620.7,
-      "fixture_url": "https://footywow.com/fixtures/1584109-rot-wei-essen-vs-msv-duisburg/"
+      "home": "borac banja luka",
+      "away": "riga",
+      "home_elo": 1708.0,
+      "away_elo": 1735.0,
+      "fixture_url": "https://footywow.com/fixtures/1636387-borac-banja-luka-vs-riga/",
+      "page_title": "Borac Banja Luka vs Riga prediction"
     },
     {
-      "home": "Blida",
-      "away": "RC Kouba",
-      "home_elo": 1588.1,
-      "away_elo": 1620.7,
-      "fixture_url": "https://footywow.com/fixtures/1557510-crystal-palace-vs-manchester-united/"
+      "home": "bucaramanga",
+      "away": "santa fe",
+      "home_elo": 1601.0,
+      "away_elo": 1636.0,
+      "fixture_url": "https://footywow.com/fixtures/1655702-bucaramanga-vs-santa-fe/",
+      "page_title": "Bucaramanga vs Santa Fe prediction"
     },
     {
-      "home": "Blida",
-      "away": "RC Kouba",
-      "home_elo": 1588.1,
-      "away_elo": 1620.7,
-      "fixture_url": "https://footywow.com/fixtures/1655702-bucaramanga-vs-santa-fe/"
-    },
-    {
-      "home": "Blida",
-      "away": "RC Kouba",
-      "home_elo": 1588.1,
-      "away_elo": 1620.7,
-      "fixture_url": "https://footywow.com/fixtures/1648827-marsaxlokk-vs-floriana/"
-    },
-    {
-      "home": "Blida",
-      "away": "RC Kouba",
-      "home_elo": 1588.1,
-      "away_elo": 1620.7,
-      "fixture_url": "https://footywow.com/fixtures/1494830-fredrikstad-vs-molde/"
-    },
-    {
-      "home": "Blida",
-      "away": "RC Kouba",
-      "home_elo": 1588.1,
-      "away_elo": 1620.7,
-      "fixture_url": "https://footywow.com/fixtures/1572162-eibar-ii-vs-sestao-river/"
-    },
-    {
-      "home": "Blida",
-      "away": "RC Kouba",
-      "home_elo": 1588.1,
-      "away_elo": 1620.7,
-      "fixture_url": "https://footywow.com/fixtures/1593386-paok-vs-panathinaikos/"
-    },
-    {
-      "home": "Blida",
-      "away": "RC Kouba",
-      "home_elo": 1588.1,
-      "away_elo": 1620.7,
-      "fixture_url": "https://footywow.com/fixtures/1651271-al-riffa-vs-muharraq/"
-    },
-    {
-      "home": "Blida",
-      "away": "RC Kouba",
-      "home_elo": 1588.1,
-      "away_elo": 1620.7,
-      "fixture_url": "https://footywow.com/fixtures/1636387-borac-banja-luka-vs-riga/"
-    },
-    {
-      "home": "Blida",
-      "away": "RC Kouba",
-      "home_elo": 1588.1,
-      "away_elo": 1620.7,
-      "fixture_url": "https://footywow.com/fixtures/1636436-kauno-zalgiris-vs-sc-freiburg/"
-    },
-    {
-      "home": "Blida",
-      "away": "RC Kouba",
-      "home_elo": 1588.1,
-      "away_elo": 1620.7,
-      "fixture_url": "https://footywow.com/fixtures/1636461-pafos-vs-heart-of-midlothian/"
-    },
-    {
-      "home": "Blida",
-      "away": "RC Kouba",
-      "home_elo": 1588.1,
-      "away_elo": 1620.7,
-      "fixture_url": "https://footywow.com/fixtures/1591720-1461-trabzon-fk-vs-beyoglu-yeni-cars/"
-    },
-    {
-      "home": "Blida",
-      "away": "RC Kouba",
-      "home_elo": 1588.1,
-      "away_elo": 1620.7,
-      "fixture_url": "https://footywow.com/fixtures/1638298-bayern-munich-w-vs-barcelona-w/"
-    },
-    {
-      "home": "Blida",
-      "away": "RC Kouba",
-      "home_elo": 1588.1,
-      "away_elo": 1620.7,
-      "fixture_url": "https://footywow.com/fixtures/1556187-sanfrecce-hiroshima-vs-kashima/"
-    },
-    {
-      "home": "Blida",
-      "away": "RC Kouba",
-      "home_elo": 1588.1,
-      "away_elo": 1620.7,
-      "fixture_url": "https://footywow.com/fixtures/1639817-universidad-catolica-vs-ldu-de-quito/"
-    },
-    {
-      "home": "Blida",
-      "away": "RC Kouba",
-      "home_elo": 1588.1,
-      "away_elo": 1620.7,
-      "fixture_url": "https://footywow.com/fixtures/1556159-kashima-vs-machida-zelvia/"
-    },
-    {
-      "home": "Blida",
-      "away": "RC Kouba",
-      "home_elo": 1588.1,
-      "away_elo": 1620.7,
-      "fixture_url": "https://footywow.com/fixtures/1654375-granada-cf-vs-athletic-club/"
-    },
-    {
-      "home": "Carabobo FC",
-      "away": "Deportivo Tachira FC",
+      "home": "carabobo fc",
+      "away": "deportivo tachira fc",
       "home_elo": 1615.0,
-      "away_elo": 1668.5,
-      "fixture_url": "https://footywow.com/fixtures/1653793-carabobo-fc-vs-deportivo-tachira-fc/"
+      "away_elo": 1669.0,
+      "fixture_url": "https://footywow.com/fixtures/1653793-carabobo-fc-vs-deportivo-tachira-fc/",
+      "page_title": "Carabobo FC vs Deportivo Tachira FC prediction"
     },
     {
-      "home": "CD Motagua",
-      "away": "CD Marathon",
-      "home_elo": 1613.1,
-      "away_elo": 1635.9,
-      "fixture_url": "https://footywow.com/fixtures/1654464-cd-motagua-vs-cd-marathon/"
+      "home": "cd motagua",
+      "away": "cd marathon",
+      "home_elo": 1613.0,
+      "away_elo": 1636.0,
+      "fixture_url": "https://footywow.com/fixtures/1654464-cd-motagua-vs-cd-marathon/",
+      "page_title": "CD Motagua 3-2 CD Marathon: post-match analysis and prediction review"
     },
     {
-      "home": "Curzon Ashton",
-      "away": "Cleethorpes Town",
-      "home_elo": 1578.8,
+      "home": "corum fk",
+      "away": "amed",
+      "home_elo": 1596.0,
+      "away_elo": 1654.0,
+      "fixture_url": "https://footywow.com/fixtures/1584494-corum-fk-vs-amed/",
+      "page_title": "Çorum FK 0-4 Amed: post-match analysis and prediction review"
+    },
+    {
+      "home": "crystal palace",
+      "away": "manchester united",
+      "home_elo": 1566.0,
       "away_elo": 1603.0,
-      "fixture_url": "https://footywow.com/fixtures/1596584-curzon-ashton-vs-cleethorpes-town/"
+      "fixture_url": "https://footywow.com/fixtures/1557510-crystal-palace-vs-manchester-united/",
+      "page_title": "Crystal Palace vs Manchester United prediction"
     },
     {
-      "home": "Ipswich",
-      "away": "Newcastle",
-      "home_elo": 1570.8,
-      "away_elo": 1594.7,
-      "fixture_url": "https://footywow.com/fixtures/1557513-ipswich-vs-newcastle/"
+      "home": "curzon ashton",
+      "away": "cleethorpes town",
+      "home_elo": 1579.0,
+      "away_elo": 1603.0,
+      "fixture_url": "https://footywow.com/fixtures/1596584-curzon-ashton-vs-cleethorpes-town/",
+      "page_title": "Curzon Ashton vs Cleethorpes Town prediction"
     },
     {
-      "home": "LDF",
-      "away": "Matlama",
-      "home_elo": 1600.1,
-      "away_elo": 1647.6,
-      "fixture_url": "https://footywow.com/fixtures/1655342-ldf-vs-matlama/"
+      "home": "eibar ii",
+      "away": "sestao river",
+      "home_elo": 1608.0,
+      "away_elo": 1653.0,
+      "fixture_url": "https://footywow.com/fixtures/1572162-eibar-ii-vs-sestao-river/",
+      "page_title": "Eibar II vs Sestao River prediction"
     },
     {
-      "home": "Wisla Plock",
-      "away": "Raków Częstochowa",
-      "home_elo": 1592.9,
-      "away_elo": 1606.4,
-      "fixture_url": "https://footywow.com/fixtures/1553262-wisla-plock-vs-rakow-czestochowa/"
+      "home": "fredrikstad",
+      "away": "molde",
+      "home_elo": 1594.0,
+      "away_elo": 1631.0,
+      "fixture_url": "https://footywow.com/fixtures/1494830-fredrikstad-vs-molde/",
+      "page_title": "Fredrikstad vs Molde prediction"
     },
     {
-      "home": "Çorum FK",
-      "away": "Amed",
-      "home_elo": 1596.2,
-      "away_elo": 1654.1,
-      "fixture_url": "https://footywow.com/fixtures/1584494-corum-fk-vs-amed/"
+      "home": "granada cf",
+      "away": "athletic club",
+      "home_elo": 1597.0,
+      "away_elo": 1626.0,
+      "fixture_url": "https://footywow.com/fixtures/1654375-granada-cf-vs-athletic-club/",
+      "page_title": "Granada CF vs Athletic Club prediction"
+    },
+    {
+      "home": "ipswich",
+      "away": "newcastle",
+      "home_elo": 1571.0,
+      "away_elo": 1595.0,
+      "fixture_url": "https://footywow.com/fixtures/1557513-ipswich-vs-newcastle/",
+      "page_title": "Ipswich vs Newcastle prediction"
+    },
+    {
+      "home": "iraklis 1908",
+      "away": "aris thessalonikis",
+      "home_elo": 1587.0,
+      "away_elo": 1625.0,
+      "fixture_url": "https://footywow.com/fixtures/1593382-iraklis-1908-vs-aris-thessalonikis/",
+      "page_title": "Iraklis 1908 vs Aris Thessalonikis prediction"
+    },
+    {
+      "home": "kashima",
+      "away": "machida zelvia",
+      "home_elo": 1712.0,
+      "away_elo": 1736.0,
+      "fixture_url": "https://footywow.com/fixtures/1556159-kashima-vs-machida-zelvia/",
+      "page_title": "Kashima vs Machida Zelvia prediction"
+    },
+    {
+      "home": "kauno zalgiris",
+      "away": "sc freiburg",
+      "home_elo": 1687.0,
+      "away_elo": 1729.0,
+      "fixture_url": "https://footywow.com/fixtures/1636436-kauno-zalgiris-vs-sc-freiburg/",
+      "page_title": "Kauno Žalgiris vs SC Freiburg prediction"
+    },
+    {
+      "home": "ldf",
+      "away": "matlama",
+      "home_elo": 1600.0,
+      "away_elo": 1648.0,
+      "fixture_url": "https://footywow.com/fixtures/1655342-ldf-vs-matlama/",
+      "page_title": "LDF vs Matlama prediction"
+    },
+    {
+      "home": "leca",
+      "away": "paredes",
+      "home_elo": 1622.0,
+      "away_elo": 1650.0,
+      "fixture_url": "https://footywow.com/fixtures/1597839-leca-vs-paredes/",
+      "page_title": "Leça vs Paredes prediction"
+    },
+    {
+      "home": "marsaxlokk",
+      "away": "floriana",
+      "home_elo": 1576.0,
+      "away_elo": 1612.0,
+      "fixture_url": "https://footywow.com/fixtures/1648827-marsaxlokk-vs-floriana/",
+      "page_title": "Marsaxlokk vs Floriana prediction"
+    },
+    {
+      "home": "pafos",
+      "away": "heart of midlothian",
+      "home_elo": 1654.0,
+      "away_elo": 1671.0,
+      "fixture_url": "https://footywow.com/fixtures/1636461-pafos-vs-heart-of-midlothian/",
+      "page_title": "Pafos vs Heart Of Midlothian prediction"
+    },
+    {
+      "home": "paok",
+      "away": "panathinaikos",
+      "home_elo": 1701.0,
+      "away_elo": 1754.0,
+      "fixture_url": "https://footywow.com/fixtures/1593386-paok-vs-panathinaikos/",
+      "page_title": "PAOK vs Panathinaikos prediction"
+    },
+    {
+      "home": "rot wei essen",
+      "away": "msv duisburg",
+      "home_elo": 1653.0,
+      "away_elo": 1675.0,
+      "fixture_url": "https://footywow.com/fixtures/1584109-rot-wei-essen-vs-msv-duisburg/",
+      "page_title": "Rot-Weiß Essen vs MSV Duisburg prediction"
+    },
+    {
+      "home": "sanfrecce hiroshima",
+      "away": "kashima",
+      "home_elo": 1686.0,
+      "away_elo": 1712.0,
+      "fixture_url": "https://footywow.com/fixtures/1556187-sanfrecce-hiroshima-vs-kashima/",
+      "page_title": "Sanfrecce Hiroshima vs Kashima prediction"
+    },
+    {
+      "home": "slovan bratislava",
+      "away": "dunajska streda",
+      "home_elo": 1692.0,
+      "away_elo": 1730.0,
+      "fixture_url": "https://footywow.com/fixtures/1551620-slovan-bratislava-vs-dunajska-streda/",
+      "page_title": "Slovan Bratislava vs Dunajska Streda prediction"
+    },
+    {
+      "home": "universidad catolica",
+      "away": "ldu de quito",
+      "home_elo": 1594.0,
+      "away_elo": 1616.0,
+      "fixture_url": "https://footywow.com/fixtures/1639817-universidad-catolica-vs-ldu-de-quito/",
+      "page_title": "Universidad Catolica vs LDU de Quito prediction"
+    },
+    {
+      "home": "wisla plock",
+      "away": "rakow czestochowa",
+      "home_elo": 1593.0,
+      "away_elo": 1606.0,
+      "fixture_url": "https://footywow.com/fixtures/1553262-wisla-plock-vs-rakow-czestochowa/",
+      "page_title": "Wisla Plock 1-2 Raków Częstochowa: post-match analysis and prediction review"
     }
   ],
-  "note": "Only paired public pre-match Elo values are included. Missing or ambiguous fixtures are omitted."
+  "note": "Each Elo pair was extracted from its own fixture page. The fixture page title was checked against the fixture URL teams. Ambiguous, mismatched, unavailable or missing ratings are omitted."
 }
