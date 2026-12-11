@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-11",
+  "timezone": "Europe/Paris",
+  "generated_at": "2026-12-11T18:01:06.188789+00:00",
+  "generated_at_turkey": "2026-12-11T21:01:06.188807+03:00",
+  "source": "ForeSportia",
+  "data_version": "346e16d51af9b0fc3375f33cab35e15249fae267a4afe4de7c155fe126e1cf37",
+  "api_matches_received": 0,
+  "count": 0,
+  "skipped": 0,
+  "diagnostic": "API returned an empty matches array",
+  "matches": []
+}
