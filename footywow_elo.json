@@ -1,12 +1,14 @@
 {
   "source": "FootyWow public fixture pages",
   "source_url": "https://footywow.com/football-elo-match-center/",
-  "updated_at": "2026-12-12T07:51:24.811992+00:00",
+  "updated_at": "2026-12-12T13:33:39.548085+00:00",
   "collector_version": "3.0",
-  "count": 24,
+  "count": 23,
   "found_count": 24,
-  "rejected_count": 0,
-  "rejected_reasons": {},
+  "rejected_count": 1,
+  "rejected_reasons": {
+    "title_not_verified_as_pre_match": 1
+  },
   "matches": [
     {
       "home": "1461 trabzon fk",
@@ -195,16 +197,6 @@
       "away_elo": 1754.0,
       "fixture_url": "https://footywow.com/fixtures/1593386-paok-vs-panathinaikos/",
       "page_title": "PAOK vs Panathinaikos prediction",
-      "status": "pre_match_verified",
-      "elo_pair_verified": true
-    },
-    {
-      "home": "rot wei essen",
-      "away": "msv duisburg",
-      "home_elo": 1653.0,
-      "away_elo": 1675.0,
-      "fixture_url": "https://footywow.com/fixtures/1584109-rot-wei-essen-vs-msv-duisburg/",
-      "page_title": "Rot-Weiß Essen vs MSV Duisburg prediction",
       "status": "pre_match_verified",
       "elo_pair_verified": true
     },
