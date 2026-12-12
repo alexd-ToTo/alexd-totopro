@@ -1,15 +1,12 @@
 {
   "source": "FootyWow public fixture pages",
   "source_url": "https://footywow.com/football-elo-match-center/",
-  "updated_at": "2026-12-11T20:06:33.318235+00:00",
+  "updated_at": "2026-12-12T01:53:43.401136+00:00",
   "collector_version": "3.0",
-  "count": 23,
-  "found_count": 30,
-  "rejected_count": 7,
-  "rejected_reasons": {
-    "completed_or_post_match_page": 6,
-    "title_not_verified_as_pre_match": 1
-  },
+  "count": 24,
+  "found_count": 24,
+  "rejected_count": 0,
+  "rejected_reasons": {},
   "matches": [
     {
       "home": "1461 trabzon fk",
@@ -238,6 +235,16 @@
       "away_elo": 1616.0,
       "fixture_url": "https://footywow.com/fixtures/1639817-universidad-catolica-vs-ldu-de-quito/",
       "page_title": "Universidad Catolica vs LDU de Quito prediction",
+      "status": "pre_match_verified",
+      "elo_pair_verified": true
+    },
+    {
+      "home": "valencia w",
+      "away": "barcelona w",
+      "home_elo": 1461.0,
+      "away_elo": 1923.0,
+      "fixture_url": "https://footywow.com/fixtures/1573671-valencia-w-vs-barcelona-w/",
+      "page_title": "Valencia W vs Barcelona W prediction",
       "status": "pre_match_verified",
       "elo_pair_verified": true
     }
