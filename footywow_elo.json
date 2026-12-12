@@ -1,7 +1,7 @@
 {
   "source": "FootyWow public fixture pages",
   "source_url": "https://footywow.com/football-elo-match-center/",
-  "updated_at": "2026-12-12T01:53:43.401136+00:00",
+  "updated_at": "2026-12-12T07:51:24.811992+00:00",
   "collector_version": "3.0",
   "count": 24,
   "found_count": 24,
@@ -19,6 +19,16 @@
       "elo_pair_verified": true
     },
     {
+      "home": "afc fylde",
+      "away": "southend",
+      "home_elo": 1608.0,
+      "away_elo": 1647.0,
+      "fixture_url": "https://footywow.com/fixtures/1585401-afc-fylde-vs-southend/",
+      "page_title": "AFC Fylde vs Southend prediction",
+      "status": "pre_match_verified",
+      "elo_pair_verified": true
+    },
+    {
       "home": "al riffa",
       "away": "muharraq",
       "home_elo": 1631.0,
@@ -31,7 +41,7 @@
     {
       "home": "bayern munich w",
       "away": "barcelona w",
-      "home_elo": 1911.0,
+      "home_elo": 1913.0,
       "away_elo": 1923.0,
       "fixture_url": "https://footywow.com/fixtures/1638298-bayern-munich-w-vs-barcelona-w/",
       "page_title": "Bayern Munich W vs Barcelona W prediction",
@@ -99,12 +109,22 @@
       "elo_pair_verified": true
     },
     {
-      "home": "granada cf",
-      "away": "athletic club",
-      "home_elo": 1597.0,
-      "away_elo": 1626.0,
-      "fixture_url": "https://footywow.com/fixtures/1654375-granada-cf-vs-athletic-club/",
-      "page_title": "Granada CF vs Athletic Club prediction",
+      "home": "frosinone",
+      "away": "lazio",
+      "home_elo": 1675.0,
+      "away_elo": 1710.0,
+      "fixture_url": "https://footywow.com/fixtures/1550241-frosinone-vs-lazio/",
+      "page_title": "Frosinone vs Lazio prediction",
+      "status": "pre_match_verified",
+      "elo_pair_verified": true
+    },
+    {
+      "home": "guadalajara chivas",
+      "away": "cruz azul",
+      "home_elo": 1623.0,
+      "away_elo": 1669.0,
+      "fixture_url": "https://footywow.com/fixtures/1654581-guadalajara-chivas-vs-cruz-azul/",
+      "page_title": "Guadalajara Chivas vs Cruz Azul prediction",
       "status": "pre_match_verified",
       "elo_pair_verified": true
     },
@@ -125,16 +145,6 @@
       "away_elo": 1625.0,
       "fixture_url": "https://footywow.com/fixtures/1593382-iraklis-1908-vs-aris-thessalonikis/",
       "page_title": "Iraklis 1908 vs Aris Thessalonikis prediction",
-      "status": "pre_match_verified",
-      "elo_pair_verified": true
-    },
-    {
-      "home": "kashima",
-      "away": "machida zelvia",
-      "home_elo": 1712.0,
-      "away_elo": 1736.0,
-      "fixture_url": "https://footywow.com/fixtures/1556159-kashima-vs-machida-zelvia/",
-      "page_title": "Kashima vs Machida Zelvia prediction",
       "status": "pre_match_verified",
       "elo_pair_verified": true
     },
@@ -179,16 +189,6 @@
       "elo_pair_verified": true
     },
     {
-      "home": "pafos",
-      "away": "heart of midlothian",
-      "home_elo": 1654.0,
-      "away_elo": 1671.0,
-      "fixture_url": "https://footywow.com/fixtures/1636461-pafos-vs-heart-of-midlothian/",
-      "page_title": "Pafos vs Heart Of Midlothian prediction",
-      "status": "pre_match_verified",
-      "elo_pair_verified": true
-    },
-    {
       "home": "paok",
       "away": "panathinaikos",
       "home_elo": 1701.0,
@@ -209,12 +209,12 @@
       "elo_pair_verified": true
     },
     {
-      "home": "sanfrecce hiroshima",
-      "away": "kashima",
-      "home_elo": 1686.0,
-      "away_elo": 1712.0,
-      "fixture_url": "https://footywow.com/fixtures/1556187-sanfrecce-hiroshima-vs-kashima/",
-      "page_title": "Sanfrecce Hiroshima vs Kashima prediction",
+      "home": "senegal u17",
+      "away": "france u17",
+      "home_elo": 1583.0,
+      "away_elo": 1616.0,
+      "fixture_url": "https://footywow.com/fixtures/1656435-senegal-u17-vs-france-u17/",
+      "page_title": "Senegal U17 vs France U17 prediction",
       "status": "pre_match_verified",
       "elo_pair_verified": true
     },
@@ -229,12 +229,12 @@
       "elo_pair_verified": true
     },
     {
-      "home": "universidad catolica",
-      "away": "ldu de quito",
-      "home_elo": 1594.0,
-      "away_elo": 1616.0,
-      "fixture_url": "https://footywow.com/fixtures/1639817-universidad-catolica-vs-ldu-de-quito/",
-      "page_title": "Universidad Catolica vs LDU de Quito prediction",
+      "home": "spain u17",
+      "away": "italy u17",
+      "home_elo": 1661.0,
+      "away_elo": 1706.0,
+      "fixture_url": "https://footywow.com/fixtures/1656436-spain-u17-vs-italy-u17/",
+      "page_title": "Spain U17 vs Italy U17 prediction",
       "status": "pre_match_verified",
       "elo_pair_verified": true
     },
