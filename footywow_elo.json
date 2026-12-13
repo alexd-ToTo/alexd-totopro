@@ -1,15 +1,12 @@
 {
   "source": "FootyWow public fixture pages",
   "source_url": "https://footywow.com/football-elo-match-center/",
-  "updated_at": "2026-12-12T19:28:34.115592+00:00",
+  "updated_at": "2026-12-13T01:56:56.755610+00:00",
   "collector_version": "3.0",
-  "count": 21,
+  "count": 26,
   "found_count": 26,
-  "rejected_count": 5,
-  "rejected_reasons": {
-    "completed_or_post_match_page": 4,
-    "title_not_verified_as_pre_match": 1
-  },
+  "rejected_count": 0,
+  "rejected_reasons": {},
   "matches": [
     {
       "home": "1461 trabzon fk",
@@ -28,6 +25,16 @@
       "away_elo": 1647.0,
       "fixture_url": "https://footywow.com/fixtures/1585401-afc-fylde-vs-southend/",
       "page_title": "AFC Fylde vs Southend prediction",
+      "status": "pre_match_verified",
+      "elo_pair_verified": true
+    },
+    {
+      "home": "al ansar",
+      "away": "shabab al ghazieh",
+      "home_elo": 1755.0,
+      "away_elo": 1366.0,
+      "fixture_url": "https://footywow.com/fixtures/1642097-al-ansar-vs-shabab-al-ghazieh/",
+      "page_title": "Al Ansar vs Shabab Al Ghazieh prediction",
       "status": "pre_match_verified",
       "elo_pair_verified": true
     },
@@ -52,6 +59,16 @@
       "elo_pair_verified": true
     },
     {
+      "home": "beitar jerusalem",
+      "away": "hapoel tel aviv",
+      "home_elo": 1654.0,
+      "away_elo": 1720.0,
+      "fixture_url": "https://footywow.com/fixtures/1555570-beitar-jerusalem-vs-hapoel-tel-aviv/",
+      "page_title": "Beitar Jerusalem vs Hapoel Tel Aviv prediction",
+      "status": "pre_match_verified",
+      "elo_pair_verified": true
+    },
+    {
       "home": "borac banja luka",
       "away": "riga",
       "home_elo": 1708.0,
@@ -72,12 +89,12 @@
       "elo_pair_verified": true
     },
     {
-      "home": "carabobo fc",
-      "away": "deportivo tachira fc",
-      "home_elo": 1615.0,
-      "away_elo": 1669.0,
-      "fixture_url": "https://footywow.com/fixtures/1653793-carabobo-fc-vs-deportivo-tachira-fc/",
-      "page_title": "Carabobo FC vs Deportivo Tachira FC prediction",
+      "home": "colon santa fe",
+      "away": "deportivo madryn",
+      "home_elo": 1560.0,
+      "away_elo": 1594.0,
+      "fixture_url": "https://footywow.com/fixtures/1654481-colon-santa-fe-vs-deportivo-madryn/",
+      "page_title": "Colon Santa Fe vs Deportivo Madryn prediction",
       "status": "pre_match_verified",
       "elo_pair_verified": true
     },
@@ -102,6 +119,16 @@
       "elo_pair_verified": true
     },
     {
+      "home": "espanyol",
+      "away": "celta vigo",
+      "home_elo": 1534.0,
+      "away_elo": 1582.0,
+      "fixture_url": "https://footywow.com/fixtures/1570487-espanyol-vs-celta-vigo/",
+      "page_title": "Espanyol vs Celta Vigo prediction",
+      "status": "pre_match_verified",
+      "elo_pair_verified": true
+    },
+    {
       "home": "fredrikstad",
       "away": "molde",
       "home_elo": 1594.0,
@@ -122,12 +149,32 @@
       "elo_pair_verified": true
     },
     {
+      "home": "granada cf",
+      "away": "athletic club",
+      "home_elo": 1597.0,
+      "away_elo": 1626.0,
+      "fixture_url": "https://footywow.com/fixtures/1654375-granada-cf-vs-athletic-club/",
+      "page_title": "Granada CF vs Athletic Club prediction",
+      "status": "pre_match_verified",
+      "elo_pair_verified": true
+    },
+    {
       "home": "guadalajara chivas",
       "away": "cruz azul",
       "home_elo": 1623.0,
       "away_elo": 1669.0,
       "fixture_url": "https://footywow.com/fixtures/1654581-guadalajara-chivas-vs-cruz-azul/",
       "page_title": "Guadalajara Chivas vs Cruz Azul prediction",
+      "status": "pre_match_verified",
+      "elo_pair_verified": true
+    },
+    {
+      "home": "hull city",
+      "away": "tottenham",
+      "home_elo": 1609.0,
+      "away_elo": 1614.0,
+      "fixture_url": "https://footywow.com/fixtures/1557512-hull-city-vs-tottenham/",
+      "page_title": "Hull City vs Tottenham prediction",
       "status": "pre_match_verified",
       "elo_pair_verified": true
     },
@@ -152,16 +199,6 @@
       "elo_pair_verified": true
     },
     {
-      "home": "ldf",
-      "away": "matlama",
-      "home_elo": 1600.0,
-      "away_elo": 1648.0,
-      "fixture_url": "https://footywow.com/fixtures/1655342-ldf-vs-matlama/",
-      "page_title": "LDF vs Matlama prediction",
-      "status": "pre_match_verified",
-      "elo_pair_verified": true
-    },
-    {
       "home": "marsaxlokk",
       "away": "floriana",
       "home_elo": 1576.0,
@@ -178,6 +215,16 @@
       "away_elo": 1754.0,
       "fixture_url": "https://footywow.com/fixtures/1593386-paok-vs-panathinaikos/",
       "page_title": "PAOK vs Panathinaikos prediction",
+      "status": "pre_match_verified",
+      "elo_pair_verified": true
+    },
+    {
+      "home": "piast gliwice",
+      "away": "zaglebie lubin",
+      "home_elo": 1582.0,
+      "away_elo": 1594.0,
+      "fixture_url": "https://footywow.com/fixtures/1553259-piast-gliwice-vs-zaglebie-lubin/",
+      "page_title": "Piast Gliwice vs Zaglebie Lubin prediction",
       "status": "pre_match_verified",
       "elo_pair_verified": true
     },
