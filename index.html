@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>AD TotoPro 4.7.9 — Аналитическая панель</title>
+<title>AD TotoPro 4.8 — Аналитическая панель</title>
 <style>
 :root{--bg:#eef2f6;--ink:#172033;--muted:#64748b;--blue:#2563eb;--green:#059669;--amber:#b45309;--red:#b91c1c}
 *{box-sizing:border-box}body{font-family:system-ui,-apple-system,sans-serif;margin:0;padding:14px;background:var(--bg);color:var(--ink)}
@@ -980,36 +980,70 @@ function makeCoupons(ms){
   for(let s=0;s<simulationCount;s++){let h=0;for(let i=0;i<15;i++)if(cand.c[i]===scenarios[s][i])h++;hits[s]=h;}
   return hits;
  });
+
  const utility=h=>(h>=10?1:0)+(h>=11?1.5:0)+(h>=12?2.5:0)+(h>=13?3.8:0)+(h>=14?5.2:0)+(h>=15?7:0)+.01*h;
  const bestHits=new Uint8Array(simulationCount),selected=[],selectedIndexes=new Set();
  let effectiveDistance=minDist,distanceRelaxations=0;
- // Coupon #1 is always the highest-probability full line permitted by the model
- // and the selected draw-count range. Remaining coupons optimize portfolio coverage.
  const anchorIndex=candidates.findIndex(c=>c.key===anchorKey);
  if(anchorIndex<0)throw Error('Основной прогноз модели не попал в пул кандидатов.');
  selected.push(candidates[anchorIndex]);
  selectedIndexes.add(anchorIndex);
  for(let s=0;s<simulationCount;s++)bestHits[s]=hitMatrix[anchorIndex][s];
+
+ // Tiered portfolio: 1/3 model-core, ~45% adjacent scenarios, remainder defensive.
+ // The original minimum pairwise Hamming distance remains enforced for every tier.
+ const coreEnd=Math.min(count,Math.ceil(count/3));
+ const neighborEnd=Math.min(count,Math.ceil(count*26/33));
+ const logps=candidates.map(c=>c.logp),minLogp=Math.min(...logps),maxLogp=Math.max(...logps);
+ const normLogp=c=>maxLogp-minLogp>1e-9?(c.logp-minLogp)/(maxLogp-minLogp):1;
+ const anchorDistance=c=>{let d=0;for(let i=0;i<15;i++)if(c.c[i]!==anchorCoupon[i])d++;return d;};
+ const tierCounts={core:1,neighbor:0,defense:0};
  while(selected.length<count&&selected.length<candidates.length){
+  const tier=selected.length<coreEnd?'core':selected.length<neighborEnd?'neighbor':'defense';
   let eligible=[];
-  for(let ci=0;ci<candidates.length;ci++){
-   if(selectedIndexes.has(ci))continue;
-   const cand=candidates[ci];let nearest=15;
-   for(const chosen of selected){let d=0;for(let i=0;i<15;i++)if(cand.c[i]!==chosen.c[i])d++;if(d<nearest)nearest=d;}
-   if(nearest>=effectiveDistance)eligible.push(ci);
-  }
-  // The distance constraint is relaxed transparently only when it blocks every remaining candidate.
-  while(!eligible.length&&effectiveDistance>0){effectiveDistance--;distanceRelaxations++;for(let ci=0;ci<candidates.length;ci++){if(selectedIndexes.has(ci))continue;let nearest=15;for(const chosen of selected){let d=0;for(let i=0;i<15;i++)if(candidates[ci].c[i]!==chosen.c[i])d++;if(d<nearest)nearest=d;}if(nearest>=effectiveDistance)eligible.push(ci);}}
+  const collectEligible=()=>{
+   eligible=[];
+   for(let ci=0;ci<candidates.length;ci++){
+    if(selectedIndexes.has(ci))continue;
+    let nearest=15;
+    for(const chosen of selected){let d=0;for(let i=0;i<15;i++)if(candidates[ci].c[i]!==chosen.c[i])d++;if(d<nearest)nearest=d;}
+    if(nearest>=effectiveDistance)eligible.push(ci);
+   }
+  };
+  collectEligible();
+  while(!eligible.length&&effectiveDistance>0){effectiveDistance--;distanceRelaxations++;collectEligible();}
   if(!eligible.length)break;
+
   let bestIndex=-1,bestScore=-Infinity;
+  let maxGain=0;
+  const gains=new Map();
   for(const ci of eligible){
    const hits=hitMatrix[ci];let gain=0;
    for(let s=0;s<simulationCount;s++)gain+=utility(Math.max(bestHits[s],hits[s]))-utility(bestHits[s]);
-   const score=gain/simulationCount+candidates[ci].logp*.0005+rng()*.0000001;
+   gains.set(ci,gain);if(gain>maxGain)maxGain=gain;
+  }
+  for(const ci of eligible){
+   const cand=candidates[ci],gainNorm=maxGain>0?gains.get(ci)/maxGain:0,probNorm=normLogp(cand),dist=anchorDistance(cand);
+   let score;
+   if(tier==='core'){
+    // Core favors the strongest model-supported lines while still improving simulated coverage.
+    score=.42*gainNorm+.58*probNorm;
+    score+=.025*(1-Math.min(15,dist)/15);
+   }else if(tier==='neighbor'){
+    // Adjacent scenarios balance model likelihood and incremental portfolio coverage.
+    score=.76*gainNorm+.24*probNorm;
+    score+=.025*(dist>=4&&dist<=9?1:0);
+   }else{
+    // Defensive lines emphasize uncovered outcomes, allowing lower-probability alternatives.
+    score=.88*gainNorm+.12*(1-probNorm);
+    score+=.025*(dist>=6?1:0);
+   }
+   score+=rng()*1e-8;
    if(score>bestScore){bestScore=score;bestIndex=ci;}
   }
   if(bestIndex<0)break;
   selectedIndexes.add(bestIndex);selected.push(candidates[bestIndex]);
+  tierCounts[tier]++;
   const hits=hitMatrix[bestIndex];for(let s=0;s<simulationCount;s++)if(hits[s]>bestHits[s])bestHits[s]=hits[s];
  }
  if(!selected.length)throw Error('Не удалось выбрать купоны из пула кандидатов.');
@@ -1020,7 +1054,7 @@ function makeCoupons(ms){
  // Under the independent-match model, distinct exact coupons represent disjoint 15/15 outcomes.
  let exact15=0;for(const c of selected)exact15+=Math.exp(c.logp);exact15=Math.min(1,exact15)*100;
  const allocationSummary={single:pool.filter(m=>m.allowed.length===1).length,double:pool.filter(m=>m.allowed.length===2).length,triple:pool.filter(m=>m.allowed.length===3).length,evidenceMatches,sameTop};
- return {pool,coupons:selected.map(x=>x.c),candidateCount:candidates.length,coverage,exact15,simulationCount,effectiveDistance,distanceRelaxations,allocationSummary,anchorCoupon,anchorDrawCount};
+ return {pool,coupons:selected.map(x=>x.c),candidateCount:candidates.length,coverage,exact15,simulationCount,effectiveDistance,distanceRelaxations,allocationSummary,anchorCoupon,anchorDrawCount,tierCounts};
 }
 let couponFormat='bb';
 const formatStakes={bb:30,fonbet:50};
@@ -1083,7 +1117,7 @@ function render(ms,result){
  $('legacyAnalysisTable').style.display='none';
  const manualCount=ms.filter(m=>m.manual&&m.manual!=='auto').length;
  $('summaryTag').textContent=manualCount?`Анализ • ручных выборов: ${manualCount}`:'Анализ завершён';
- $('couponInfo').textContent=`${cps.length} шт. • Купон №1 сохранён • ≥10: ${result.coverage[10].toFixed(1)}% • ≥11: ${result.coverage[11].toFixed(1)}% • ≥12: ${result.coverage[12].toFixed(1)}% • ≥13: ${result.coverage[13].toFixed(1)}% • ≥14: ${result.coverage[14].toFixed(1)}% • 15: ${result.coverage[15].toFixed(1)}%`;
+ $('couponInfo').textContent=`${cps.length} шт. • Ядро ${result.tierCounts.core} • Соседние ${result.tierCounts.neighbor} • Защита ${result.tierCounts.defense} • ≥10: ${result.coverage[10].toFixed(1)}% • ≥11: ${result.coverage[11].toFixed(1)}% • ≥12: ${result.coverage[12].toFixed(1)}% • ≥13: ${result.coverage[13].toFixed(1)}% • ≥14: ${result.coverage[14].toFixed(1)}% • 15: ${result.coverage[15].toFixed(1)}%`;
  if(result.distanceRelaxations)$('couponInfo').title=`Купон №1 сохраняет главный прогноз модели (${result.anchorDrawCount} ничьих). Остальные купоны диверсифицированы для покрытия альтернативных сценариев. Модель: ${result.allocationSummary.single} сильных, ${result.allocationSummary.double} средних, ${result.allocationSummary.triple} рискованных матчей. Независимые данные: ${result.allocationSummary.evidenceMatches}/15. Минимальная дистанция автоматически снижена до ${result.effectiveDistance}.`;else $('couponInfo').title=`Купон №1 сохраняет главный прогноз модели (${result.anchorDrawCount} ничьих). Остальные купоны диверсифицированы для покрытия альтернативных сценариев. Модель: ${result.allocationSummary.single} сильных, ${result.allocationSummary.double} средних, ${result.allocationSummary.triple} рискованных матчей. Независимые данные: ${result.allocationSummary.evidenceMatches}/15. Минимальная дистанция ${result.effectiveDistance} соблюдена.`;
  refreshCouponOutput();
  $('results').classList.remove('hidden');$('couponCard').classList.remove('hidden');
@@ -1179,13 +1213,13 @@ function saveBlob(content,type,filename){
  const a=document.createElement('a');a.href=url;a.download=filename;a.click();
  setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
-$('download').onclick=()=>saveBlob($('out').value,'text/plain;charset=utf-8',`totopro_4.7.9_${couponFormat}.txt`);
+$('download').onclick=()=>saveBlob($('out').value,'text/plain;charset=utf-8',`totopro_4.8_${couponFormat}.txt`);
 $('downloadCSV').onclick=()=>{
  // BaltBet CSV: one complete coupon per line, no table headers or extra columns.
  // Format: stake;match1;match2;...;match15
  const stake=stakeValue();
  const csv=coupons.map((c,i)=>[String(couponFormat==='bb'&&i===0?40:stake),...c].join(';')).join('\n');
- saveBlob(csv,'text/csv;charset=utf-8',`totopro_4.7.9_baltbet.csv`);
+ saveBlob(csv,'text/csv;charset=utf-8',`totopro_4.8_baltbet.csv`);
 };
 function switchFormat(next){
  formatStakes[couponFormat]=stakeValue();
