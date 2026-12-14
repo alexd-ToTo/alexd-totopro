@@ -343,7 +343,7 @@ h2{font-size:17px;letter-spacing:-.2px}
 <div class="wrap">
 <header class="brandbar">
  <div class="brand-emblem">AD</div>
- <div class="brand-title"><h1><span>AD</span> TotoPro <b>5.0</b></h1>
+ <div class="brand-title"><h1><span>AD</span> TotoPro <b>5.1</b></h1>
   <div class="brand-sub">FOOTBALL ANALYTICS • 1X2 • TOTO OPTIMIZER</div>
  </div>
  <div class="live-pill"><i></i> ПАНЕЛЬ АНАЛИЗА</div>
@@ -995,13 +995,13 @@ function saveBlob(content,type,filename){
  const a=document.createElement('a');a.href=url;a.download=filename;a.click();
  setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
-$('download').onclick=()=>saveBlob($('out').value,'text/plain;charset=utf-8',`totopro_5.0_${couponFormat}.txt`);
+$('download').onclick=()=>saveBlob($('out').value,'text/plain;charset=utf-8',`totopro_5.1_${couponFormat}.txt`);
 $('downloadCSV').onclick=()=>{
  // BaltBet CSV: one complete coupon per line, no table headers or extra columns.
  // Format: stake;match1;match2;...;match15
  const stake=stakeValue();
  const csv=coupons.map((c,i)=>[String(couponFormat==='bb'&&i===0?40:stake),...c].join(';')).join('\n');
- saveBlob(csv,'text/csv;charset=utf-8',`totopro_5.0_baltbet.csv`);
+ saveBlob(csv,'text/csv;charset=utf-8',`totopro_5.1_baltbet.csv`);
 };
 function switchFormat(next){
  formatStakes[couponFormat]=stakeValue();
