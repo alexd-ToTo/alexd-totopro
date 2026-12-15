@@ -1,68 +1,13 @@
 {
-  "date": "2026-12-14",
+  "date": "2026-12-15",
   "timezone": "Europe/Paris",
-  "generated_at": "2026-12-14T04:47:13.007291+00:00",
-  "generated_at_turkey": "2026-12-14T07:47:13.007306+03:00",
+  "generated_at": "2026-12-15T04:32:37.433024+00:00",
+  "generated_at_turkey": "2026-12-15T07:32:37.433046+03:00",
   "source": "ForeSportia",
-  "data_version": "3a59a0fb4f534fada1462aaa39c8c9ec91b9c02965462993c91c31ad8e04c18e",
-  "api_matches_received": 1,
-  "count": 1,
+  "data_version": "b15ab1ef325c420be1b7114b1db220df2901992bc149f72d4478863be0158966",
+  "api_matches_received": 0,
+  "count": 0,
   "skipped": 0,
-  "diagnostic": "OK: matches received",
-  "matches": [
-    {
-      "home": "Hull City",
-      "away": "Tottenham Hotspur",
-      "source": "ForeSportia",
-      "source_match_id": "fsm:v1:ee9acbcd3339a1c87b16b0827072418a6cca441b58efb489ab57f5aa4db9363a",
-      "kickoff": "2026-12-14T20:00:00Z",
-      "competition": "Premier League",
-      "league": {
-        "id": null,
-        "code": "PREMIER_LEAGUE",
-        "name": "Premier League",
-        "country": "England"
-      },
-      "ext_probs": [
-        40.106,
-        30.6569,
-        29.2371
-      ],
-      "entropy": 1.57026,
-      "probability_uncertainty": null,
-      "confidence": {
-        "score": 0.406141
-      },
-      "context": {
-        "friendly": false,
-        "neutral_venue": false,
-        "knockout": false,
-        "group_stage": false,
-        "first_leg": false,
-        "second_leg": false,
-        "final": false,
-        "stage": null
-      },
-      "ranking": null,
-      "status": "scheduled",
-      "availability": {
-        "context.stage": "starter_required",
-        "likely_scores": "starter_required"
-      },
-      "markets": {
-        "btts": 0.5498,
-        "over_2_5": 0.5114,
-        "under_2_5": 0.4886,
-        "dnb_home": 0.5784,
-        "dnb_away": 0.4216,
-        "double_chance_1x": 0.7076,
-        "double_chance_x2": 0.5989,
-        "double_chance_12": 0.6934
-      },
-      "pick": {
-        "outcome": "home",
-        "probability": 0.4011
-      }
-    }
-  ]
+  "diagnostic": "API returned an empty matches array",
+  "matches": []
 }
