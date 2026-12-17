@@ -28,13 +28,23 @@ jobs:
           python-version: "3.12"
 
       - name: Download ClubElo and ESPN data
-        run: python totopro_data_collector.py
+        run: python -u totopro_data_collector.py
 
-      - name: Commit updated data
+      - name: Commit available data files
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add clubelo.csv espn_matches.json
+
+          if [ -f espn_matches.json ]; then
+            git add espn_matches.json
+          fi
+
+          if [ -s clubelo.csv ]; then
+            git add clubelo.csv
+          else
+            echo "ClubElo snapshot unavailable; keeping any previously committed file unchanged."
+          fi
+
           if git diff --cached --quiet; then
             echo "No data changes to commit"
           else
