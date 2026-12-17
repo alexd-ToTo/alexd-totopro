@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>AD TotoPro 5.2 — Soft Override Portfolio</title>
+<title>AD TotoPro 5.3 — Weighted Local Search + Soft Override</title>
 <style>
 :root{--bg:#eef2f6;--ink:#172033;--muted:#64748b;--blue:#2563eb;--green:#059669;--amber:#b45309;--red:#b91c1c}
 *{box-sizing:border-box}body{font-family:system-ui,-apple-system,sans-serif;margin:0;padding:14px;background:var(--bg);color:var(--ink)}
@@ -343,7 +343,7 @@ h2{font-size:17px;letter-spacing:-.2px}
 <div class="wrap">
 <header class="brandbar">
  <div class="brand-emblem">AD</div>
- <div class="brand-title"><h1><span>AD</span> TotoPro <b>5.1</b></h1>
+ <div class="brand-title"><h1><span>AD</span> TotoPro <b>5.3</b></h1>
   <div class="brand-sub">FOOTBALL ANALYTICS • 1X2 • TOTO OPTIMIZER</div>
  </div>
  <div class="live-pill"><i></i> ПАНЕЛЬ АНАЛИЗА</div>
@@ -632,6 +632,20 @@ function extProb(v){if(!Array.isArray(v)||v.length<3)return null;const a=v.map(N
 function manualExternal(idx){const lines=($('externalManualInput')?.value||'').split(/\r?\n/).map(x=>x.trim()).filter(Boolean);if(!lines[idx])return null;const a=lines[idx].split(/[;,\t ]+/).map(Number);if(a.length>=3)return {probs:extProb(a.slice(0,3))};if(a.length>=2&&a[0]>=0&&a[1]>=0)return {xgHome:a[0],xgAway:a[1],xgSum:a[0]+a[1]};return null}
 function manualFootyElo(idx){const lines=($('footyEloInput')?.value||'').split(/\r?\n/);const line=(lines[idx]||'').trim();if(!line)return null;const a=line.split(/[;,\t ]+/).map(v=>Number(String(v).replace(',','.')));if(a.length<2||!Number.isFinite(a[0])||!Number.isFinite(a[1])||a[0]<800||a[0]>2400||a[1]<800||a[1]>2400)return null;const diff=(a[0]+55)-a[1],eh=1/(1+Math.pow(10,-diff/400)),d=.26;return {home:a[0],away:a[1],diff,probs:norm([(1-d)*eh*100,d*100,(1-d)*(1-eh)*100])}}
 async function loadTodayData(silent=false){const status=$('todayDataStatus');try{const r=await fetch('./today_data.json?ts='+Date.now(),{cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);const j=await r.json();const arr=Array.isArray(j)?j:(Array.isArray(j.matches)?j.matches:[]);todayDataMatches=arr.map(z=>{const l=z.league;const probs=extProb(z.ext_probs||[z.probabilities?.home,z.probabilities?.draw,z.probabilities?.away]);return {home:String(z.home||z.home_team||''),away:String(z.away||z.away_team||''),probs,xgHome:Number.isFinite(Number(z.xg_home))?Number(z.xg_home):null,xgAway:Number.isFinite(Number(z.xg_away))?Number(z.xg_away):null,xgSum:Number.isFinite(Number(z.xg_sum))?Number(z.xg_sum):null,entropy:Number.isFinite(Number(z.entropy))?Number(z.entropy):null,contextFlag:Number(z.context_flag)||0,competition:typeof l==='object'?(l.name||l.code||''):l};}).filter(z=>z.home&&z.away);if(status)status.textContent=`today_data.json: ${todayDataMatches.length} матчей загружено`;return todayDataMatches}catch(e){todayDataMatches=[];if(status)status.textContent='Внешний файл недоступен — базовые расчёты активны';if(!silent)alert('today_data.json не загружен. TotoPro продолжит работу на базовой модели.');return []}}
+// Verified match-context adjustments from the Radar. Missing data never changes the base model.
+window.__totoproRadarFactors = window.__totoproRadarFactors || {};
+function radarWeatherAdjustment(matchNum){
+ const z=window.__totoproRadarFactors[String(matchNum)];
+ if(!z || !z.weather || !Number.isFinite(z.weather.wind) || !Number.isFinite(z.weather.rain)) return 0;
+ // Only severe conditions qualify; bounded adjustment, expressed in percentage points.
+ let v=0;
+ if(z.weather.wind>=45) v+=1.4;
+ else if(z.weather.wind>=30) v+=.7;
+ if(z.weather.rain>=3) v+=1.0;
+ else if(z.weather.rain>=1) v+=.4;
+ if(Number.isFinite(z.weather.temp) && (z.weather.temp>=32 || z.weather.temp<=-5)) v+=.4;
+ return Math.min(2.5,v);
+}
 function buildAnalysis(raw){
  const parsed=parseInput(raw);if(parsed.length!==15)throw Error('Распознано матчей: '+parsed.length+'. Требуется ровно 15.');
  const contexts=parseContext();
@@ -659,7 +673,10 @@ function buildAnalysis(raw){
   if(hasGoalRates&&mlWeights){const z=mlWeights.map(w=>w.reduce((a,v,j)=>a+v*feat[j],0)),mx=Math.max(...z),ex=z.map(v=>Math.exp(v-mx));ml=norm(ex)}
   const marketBlend=norm(fair.map((v,i)=>.65*v+.35*book[i]));const independent=hasGoalRates?norm([.38*eloCombined[0]+.42*pois[0]+.20*ml[0],.38*eloCombined[1]+.42*pois[1]+.20*ml[1],.38*eloCombined[2]+.42*pois[2]+.20*ml[2]]):norm([.45*eloCombined[0]+.55*marketBlend[0],.45*eloCombined[1]+.55*marketBlend[1],.45*eloCombined[2]+.55*marketBlend[2]]);
   let baseLine=fair.slice(),modelExternal=extProbabilities;let mixed=norm(independent.map((p,i)=>.72*p+.18*fair[i]+.10*book[i]));if(modelExternal)mixed=norm(fair.map((p,i)=>.55*p+.45*modelExternal[i]));
-  const tags=[];if(footyElo){const internalFav=eloP[0]>=eloP[2]?0:2,externalFav=footyElo.probs[0]>=footyElo.probs[2]?0:2;if(internalFav!==externalFav&&Math.abs(eloP[internalFav]-eloP[externalFav])>=6&&Math.abs(footyElo.probs[externalFav]-footyElo.probs[internalFav])>=6)tags.push('ELO DIVERGENCE');}const entropy=p=>-p.reduce((h,v)=>{const q=v/100;return h+(q>0?q*Math.log2(q):0)},0);let probs=mixed.slice();const sorted=[...probs].sort((a,b)=>b-a),margin=sorted[0]-sorted[1],H=entropy(probs),marketEntropy=entropy(fair);if(H>=1.54&&margin<15)tags.push(`ENTROPY TRAP (${H.toFixed(2)} бит; разрыв ${margin.toFixed(1)} п.п.)`);else if(H>=1.45&&margin<10)tags.push(`ENTROPY HIGH RISK (${H.toFixed(2)} бит; разрыв ${margin.toFixed(1)} п.п.)`);if(modelExternal){const dif=modelExternal.map((v,i)=>v-fair[i]);dif.forEach((d,i)=>{if(d>=8)tags.push(`VALUE ${OUT[i]} (+${d.toFixed(1)}%)`)});const brier=fair.reduce((a,v,i)=>a+Math.pow((v-modelExternal[i])/100,2),0)/3;if(brier>.03)tags.push('BRIER SHIFT')}
+  const tags=[];if(footyElo){const internalFav=eloP[0]>=eloP[2]?0:2,externalFav=footyElo.probs[0]>=footyElo.probs[2]?0:2;if(internalFav!==externalFav&&Math.abs(eloP[internalFav]-eloP[externalFav])>=6&&Math.abs(footyElo.probs[externalFav]-footyElo.probs[internalFav])>=6)tags.push('ELO DIVERGENCE');}const entropy=p=>-p.reduce((h,v)=>{const q=v/100;return h+(q>0?q*Math.log2(q):0)},0);let probs=mixed.slice();
+  const weatherPenalty=radarWeatherAdjustment(m.num);
+  if(weatherPenalty>0){const fav=probs[0]>=probs[2]?0:2,other=2-fav,shift=Math.min(weatherPenalty,probs[fav]);probs[fav]-=shift;probs[1]+=shift*.7;probs[other]+=shift*.3;tags.push(`WEATHER RISK (+${weatherPenalty.toFixed(1)} п.п. к X/2)`)}
+  const sorted=[...probs].sort((a,b)=>b-a),margin=sorted[0]-sorted[1],H=entropy(probs),marketEntropy=entropy(fair);if(H>=1.54&&margin<15)tags.push(`ENTROPY TRAP (${H.toFixed(2)} бит; разрыв ${margin.toFixed(1)} п.п.)`);else if(H>=1.45&&margin<10)tags.push(`ENTROPY HIGH RISK (${H.toFixed(2)} бит; разрыв ${margin.toFixed(1)} п.п.)`);if(modelExternal){const dif=modelExternal.map((v,i)=>v-fair[i]);dif.forEach((d,i)=>{if(d>=8)tags.push(`VALUE ${OUT[i]} (+${d.toFixed(1)}%)`)});const brier=fair.reduce((a,v,i)=>a+Math.pow((v-modelExternal[i])/100,2),0)/3;if(brier>.03)tags.push('BRIER SHIFT')}
   const neutralFlag=flag===1;if(neutralFlag){const shift=Math.min(6,probs[0]);probs[0]-=shift;probs[1]+=shift*.5;probs[2]+=shift*.5}if(flag===2){const fav=probs[0]>=probs[2]?0:2,other=2-fav,cut=probs[fav]*.08;probs[fav]-=cut;probs[1]+=cut/2;probs[other]+=cut/2;tags.push('ROTATION RISK')}
   const xgSum=manualExt?.xgSum??autoExt?.xgSum??(hasGoalRates?lh+la:null);if(Number.isFinite(xgSum)&&xgSum<1.85){const fav=probs[0]>=probs[2]?0:2,cut=Math.min(probs[fav],5);probs[fav]-=cut;probs[1]+=cut;tags.push('LOW-GOAL')}
   if(hasGoalRates&&(Math.abs(lh-la)<.25||Math.abs(probs[0]-probs[2])<12)){ const add=probs[1]*.16;probs[1]+=add;probs[0]-=add/2;probs[2]-=add/2;tags.push('DIXON-COLES')}
@@ -706,7 +723,7 @@ function allocate(ms){
 }
 function choose(n,k){let v=1;for(let i=1;i<=k;i++)v=v*(n-i+1)/i;return Math.round(v);}
 function makeCoupons(ms){
- const minX=0,maxX=15,count=+$('count').value,requestedDeviation=+$('distance').value;
+ const minX=+$('xmin').value,maxX=+$('xmax').value,count=+$('count').value,requestedDeviation=+$('distance').value;
  if(ms.length!==15)throw Error('Для генерации требуется ровно 15 матчей.');
  if(!Number.isInteger(minX)||!Number.isInteger(maxX)||minX<0||maxX>15||minX>maxX)throw Error('Проверь диапазон ничьих: от 0 до 15, минимум не больше максимума.');
  if(!Number.isInteger(count)||count<1||count>300)throw Error('Количество купонов должно быть от 1 до 300.');
@@ -839,8 +856,42 @@ function makeCoupons(ms){
   }
   if(bestIndex!==currentIndex){selected[slot]=candidates[bestIndex];localSearchSwaps++;}
  }
- // Rebuild portfolio scenario maxima AFTER swaps; otherwise displayed coverage
- // would describe the pre-refinement greedy portfolio rather than final coupons.
+ // Weighted Local Search (SAT-style breakout): identify scenarios where the
+ // current portfolio still fails to reach 12+, increase their weights, then
+ // re-optimise one coupon at a time. This is a probability-weighted heuristic,
+ // not a mathematical guarantee; the anchor coupon remains fixed.
+ let weightedLocalSearchSwaps=0,weightedScenarioCount=0;
+ const weightedScenarioWeights=new Float64Array(simulationCount);
+ for(let q=0;q<simulationCount;q++){
+  const h=bestHits[q];
+  weightedScenarioWeights[q]=h<12?1+Math.min(4,(12-h)*.65):(h===12?1.08:1);
+  if(h<12)weightedScenarioCount++;
+ }
+ // Limit the repair scan to the strongest candidate pool plus every selected row
+ // to keep runtime bounded on mobile Safari.
+ const repairCandidates=candidates.map((c,i)=>({c,i})).sort((a,b)=>b.c.logp-a.c.logp).slice(0,Math.min(450,candidates.length));
+ const repairIndexes=new Set(repairCandidates.map(x=>x.i));
+ for(const x of selected)repairIndexes.add(candidates.indexOf(x));
+ const repairList=[...repairIndexes];
+ for(let slot=1;slot<selected.length;slot++){
+  const currentIndex=candidates.indexOf(selected[slot]);
+  const baseHits=new Uint8Array(simulationCount);
+  for(let j=0;j<selected.length;j++)if(j!==slot){
+   const ix=candidates.indexOf(selected[j]),rowHits=hitMatrix[ix];
+   for(let q=0;q<simulationCount;q++)if(rowHits[q]>baseHits[q])baseHits[q]=rowHits[q];
+  }
+  let bestIndex=currentIndex,bestScore=0;
+  for(let q=0;q<simulationCount;q++)bestScore+=weightedScenarioWeights[q]*utility(Math.max(baseHits[q],hitMatrix[currentIndex][q]));
+  for(const ci of repairList){
+   if(ci===currentIndex||selectedIndexes.has(ci)&&selected[slot]!==candidates[ci])continue;
+   if(selected.includes(candidates[ci]))continue;
+   const rowHits=hitMatrix[ci];let score=0;
+   for(let q=0;q<simulationCount;q++)score+=weightedScenarioWeights[q]*utility(Math.max(baseHits[q],rowHits[q]));
+   if(score>bestScore+1e-8){bestScore=score;bestIndex=ci;}
+  }
+  if(bestIndex!==currentIndex){selected[slot]=candidates[bestIndex];weightedLocalSearchSwaps++;}
+ }
+ // Rebuild portfolio scenario maxima AFTER both local-search stages.
  bestHits.fill(0);
  for(const ticket of selected){
   const ix=candidates.indexOf(ticket),rowHits=hitMatrix[ix];
@@ -862,7 +913,7 @@ function makeCoupons(ms){
  const manualOverrides=pool.filter(m=>m.manual&&m.manual!=='auto').length;
  const preferenceCount=pool.filter(m=>m.preference&&m.preference!=='none').length;
  const overrideImpact=pool.reduce((sum,m)=>sum+m.portfolioProbs.reduce((a,v,i)=>a+Math.abs(v-m.blended[i]),0),0)/2;
- return {pool,coupons:selected.map(x=>x.c),candidateCount:candidates.length,coverage,exact15,simulationCount,preferenceCount,overrideImpact,allocationSummary,manualOverrides,anchorCoupon,anchorDrawCount,anchorExpectedHits,preferredDeviation,deviationHistogram,minPairDistance,avgPairDistance,avgBaseDeviation,gf3Benchmark,localSearchSwaps};
+ return {pool,coupons:selected.map(x=>x.c),candidateCount:candidates.length,coverage,exact15,simulationCount,preferenceCount,overrideImpact,allocationSummary,manualOverrides,anchorCoupon,anchorDrawCount,anchorExpectedHits,preferredDeviation,deviationHistogram,minPairDistance,avgPairDistance,avgBaseDeviation,gf3Benchmark,localSearchSwaps,weightedLocalSearchSwaps,weightedScenarioCount};
 }
 let couponFormat='bb';
 const formatStakes={bb:30,fonbet:50};
@@ -925,8 +976,8 @@ function render(ms,result){
  $('legacyAnalysisTable').style.display='none';
  const manualCount=ms.filter(m=>m.manual&&m.manual!=='auto').length;
  $('summaryTag').textContent=manualCount?`Анализ • ручных выборов: ${manualCount}`:'Анализ завершён';
- $('couponInfo').textContent=`${cps.length} шт. • База: ${result.anchorExpectedHits.toFixed(1)}/15 • Отклонения: ${result.avgBaseDeviation.toFixed(1)} • Hmin: ${result.minPairDistance} • ≥10: ${result.coverage[10].toFixed(1)}% • ≥11: ${result.coverage[11].toFixed(1)}% • ≥12: ${result.coverage[12].toFixed(1)}% • ≥13: ${result.coverage[13].toFixed(1)}% • ≥14: ${result.coverage[14].toFixed(1)}% • 15: ${result.coverage[15].toFixed(1)}% • Local swaps: ${result.localSearchSwaps} • GF(3) LB r4/r5: ${result.gf3Benchmark.find(x=>x.radius===4).lowerBound}/${result.gf3Benchmark.find(x=>x.radius===5).lowerBound}`;
- $('couponInfo').title=`15/15 PRIORITY + WEIGHTED MAX-COVERAGE. Режим по умолчанию — 15 двойников; ручные overrides разрешают 1/Х/2, 1Х/12/Х2 и 1Х2. Главный купон сохранён (${result.anchorDrawCount} ничьих). Ожидаемая точность базового ряда: ${result.anchorExpectedHits.toFixed(2)}/15; ориентир отклонений: ${result.preferredDeviation}. Жёсткого минимума Хэмминга нет; минимальная фактическая дистанция между выбранными купонами: ${result.minPairDistance}. Среднее число отклонений от базы: ${result.avgBaseDeviation.toFixed(2)}; средняя попарная дистанция: ${result.avgPairDistance.toFixed(2)}. Распределение отклонений: 0=${result.deviationHistogram[0]}, 1=${result.deviationHistogram[1]}, 2=${result.deviationHistogram[2]}, 3=${result.deviationHistogram[3]}, 4=${result.deviationHistogram[4]}, 5+=${result.deviationHistogram['5+']}. Кандидатов: ${result.candidateCount}; сценариев: ${result.simulationCount}. Структура: ${result.allocationSummary.double} двойников, ${result.allocationSummary.single} ординаров, ${result.allocationSummary.triple} тройников; ручных изменений: ${result.manualOverrides}. Независимые данные: ${result.allocationSummary.evidenceMatches}/15. Вероятности предполагают независимость матчей; это оценка, не гарантия.`;
+ $('couponInfo').textContent=`${cps.length} шт. • База: ${result.anchorExpectedHits.toFixed(1)}/15 • Отклонения: ${result.avgBaseDeviation.toFixed(1)} • Hmin: ${result.minPairDistance} • ≥10: ${result.coverage[10].toFixed(1)}% • ≥11: ${result.coverage[11].toFixed(1)}% • ≥12: ${result.coverage[12].toFixed(1)}% • ≥13: ${result.coverage[13].toFixed(1)}% • ≥14: ${result.coverage[14].toFixed(1)}% • 15: ${result.coverage[15].toFixed(1)}% • Local swaps: ${result.localSearchSwaps} • Weighted swaps: ${result.weightedLocalSearchSwaps} • GF(3) LB r4/r5: ${result.gf3Benchmark.find(x=>x.radius===4).lowerBound}/${result.gf3Benchmark.find(x=>x.radius===5).lowerBound}`;
+ $('couponInfo').title=`15/15 PRIORITY + WEIGHTED MAX-COVERAGE + SAT-STYLE BREAKOUT LOCAL SEARCH. Режим по умолчанию — 15 двойников; ручные overrides разрешают 1/Х/2, 1Х/12/Х2 и 1Х2. Главный купон сохранён (${result.anchorDrawCount} ничьих). Ожидаемая точность базового ряда: ${result.anchorExpectedHits.toFixed(2)}/15; ориентир отклонений: ${result.preferredDeviation}. Жёсткого минимума Хэмминга нет; минимальная фактическая дистанция между выбранными купонами: ${result.minPairDistance}. Среднее число отклонений от базы: ${result.avgBaseDeviation.toFixed(2)}; средняя попарная дистанция: ${result.avgPairDistance.toFixed(2)}. Распределение отклонений: 0=${result.deviationHistogram[0]}, 1=${result.deviationHistogram[1]}, 2=${result.deviationHistogram[2]}, 3=${result.deviationHistogram[3]}, 4=${result.deviationHistogram[4]}, 5+=${result.deviationHistogram['5+']}. Кандидатов: ${result.candidateCount}; сценариев: ${result.simulationCount}. Weighted Local Search: ${result.weightedLocalSearchSwaps} замен; исходно слабых сценариев (<12): ${result.weightedScenarioCount}. Структура: ${result.allocationSummary.double} двойников, ${result.allocationSummary.single} ординаров, ${result.allocationSummary.triple} тройников; ручных изменений: ${result.manualOverrides}. Независимые данные: ${result.allocationSummary.evidenceMatches}/15. Вероятности предполагают независимость матчей; это оценка, не гарантия.`;
  refreshCouponOutput();
  $('results').classList.remove('hidden');$('couponCard').classList.remove('hidden');
  // ===== Рекомендация диапазона ничьих =====
@@ -938,6 +989,10 @@ function render(ms,result){
 }
 function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function regenerateCoupons(){
+ // Сначала рассчитываем рекомендацию диапазона по текущим вероятностям,
+ // затем передаём именно эти значения в генератор купонов.
+ const recommendationPool=allocate(matches);
+ applyDrawRangeRecommendation(recommendationPool);
  const result=makeCoupons(matches);coupons=result.coupons;render(matches,result);
 }
 document.querySelectorAll('[data-range]').forEach(btn=>{
@@ -1047,4 +1102,203 @@ $('formatBB').onclick=()=>switchFormat('bb');
 $('formatFonbet').onclick=()=>switchFormat('fonbet');
 $('stake').addEventListener('input',()=>{formatStakes[couponFormat]=stakeValue();if(coupons.length)refreshCouponOutput()});
 </script>
+
+<!-- AD TotoPro 5.2 Radar: автономный браузерный модуль, не меняет основной движок -->
+<style>
+#totoproRadar{margin:0 0 12px;padding:12px;border:1px solid #55749a;border-radius:14px;background:linear-gradient(145deg,#102743,#081629);color:#eef6ff}
+#totoproRadar button{background:linear-gradient(135deg,#ffe27b,#dfa21f);color:#101827;border:1px solid #f1c24d;width:100%;font-weight:900}
+#radarStatus{font-size:11px;color:#b8cbe3;margin:8px 0;line-height:1.45}
+#radarPanel{margin-top:10px;overflow:auto}
+#radarPanel table{min-width:760px}
+#radarPanel td,#radarPanel th{font-size:11px;padding:7px 5px}
+.radar-double{color:#ffdf70;font-weight:950}
+.radar-none{color:#ffb0b7}
+.radar-match{background:#503b16;color:#ffe28a;padding:3px 6px;border-radius:8px;font-weight:900}
+@media(max-width:620px){#radarPanel table{min-width:740px}}
+</style>
+<section id="totoproRadar">
+ <button id="radarRun" type="button">⚡ Запустить радар</button>
+ <div id="radarStatus">Радар загружает подготовленные GitHub Actions файлы ClubElo и ESPN; погоду получает из Open-Meteo.</div>
+ <div id="radarPanel" hidden></div>
+</section>
+<script>
+(function(){
+'use strict';
+const $=id=>document.getElementById(id);
+const DAY=86400000, today=new Date();
+const dateISO=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clean=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ё/g,'е').replace(/[^a-zа-я0-9]/gi,'');
+function translit(s){return String(s||'').toLowerCase().replace(/ж/g,'zh').replace(/х/g,'kh').replace(/ц/g,'ts').replace(/ч/g,'ch').replace(/ш/g,'sh').replace(/щ/g,'shch').replace(/ю/g,'yu').replace(/я/g,'ya').replace(/ё/g,'yo').replace(/й/g,'y').replace(/ъ|ь/g,'').replace(/а/g,'a').replace(/б/g,'b').replace(/в/g,'v').replace(/г/g,'g').replace(/д/g,'d').replace(/е/g,'e').replace(/з/g,'z').replace(/и/g,'i').replace(/к/g,'k').replace(/л/g,'l').replace(/м/g,'m').replace(/н/g,'n').replace(/о/g,'o').replace(/п/g,'p').replace(/р/g,'r').replace(/с/g,'s').replace(/т/g,'t').replace(/у/g,'u').replace(/ф/g,'f').replace(/ы/g,'y').replace(/э/g,'e');}
+const aliases={
+ 'manchesterunited':['манчестер юнайтед','ман юнайтед','man utd','man united'],'manchestercity':['манчестер сити','ман сити','man city'],
+ 'liverpool':['ливерпуль'],'arsenal':['арсенал'],'chelsea':['челси'],'tottenhamhotspur':['тоттенхэм','ттх','tottenham'],
+ 'realmadrid':['реал мадрид','реал'],'barcelona':['барселона','барса'],'atleticomadrid':['атлетико мадрид','атлетико'],
+ 'bayernmunich':['бавария','бавария мюнхен','байерн'],'borussiadortmund':['боруссия дортмунд','дортмунд'],
+ 'parissaintgermain':['псж','пари сен жермен','париж'],'juventus':['ювентус'],'inter':['интер милан','интер'],'acmilan':['милан'],
+ 'napoli':['наполи'],'roma':['рома'],'lazio':['лацио'],'ajax':['аякс'],'psv':['псв'],'feyenoord':['фейеноорд'],
+ 'benfica':['бенфика'],'port':['порту'],'sporting':['спортинг лиссабон'],'celtic':['селтик'],'rangers':['рейнджерс'],
+ 'galatasaray':['галатасарай'],'fenerbahce':['фенербахче'],'besiktas':['бешикташ'],'zenit':['зенит'],
+ 'spartakmoscow':['спартак москва','спартак'],'cskamoscow':['цска москва','цска'],'lokomotivmoscow':['локомотив москва'],
+ 'dynamomoscow':['динамо москва'],'shakhtardonetsk':['шахтер донецк','шахтёр'],'dynamo kyiv':['динамо киев','динамо київ'],
+ 'bocajuniors':['бока хуниорс','бока'],'riverplate':['ривер плейт','ривер'],'flamengo':['фламенго'],
+ 'palmeiras':['палмейрас'],'corinthians':['коринтианс'],'santos':['сантос']
+};
+const aliasToCanon=new Map();
+for(const [k,arr] of Object.entries(aliases)){aliasToCanon.set(clean(k),k);for(const a of arr)aliasToCanon.set(clean(a),k);aliasToCanon.set(clean(translit(arr[0]||k)),k)}
+function canon(s){let n=clean(s).replace(/(fc|cf|sc|afc|club|footballclub)$/,'');return aliasToCanon.get(n)||aliasToCanon.get(clean(translit(s)))||n}
+function similarity(a,b){a=canon(a);b=canon(b);if(!a||!b)return 0;if(a===b)return 1;if(a.includes(b)||b.includes(a))return Math.min(a.length,b.length)/Math.max(a.length,b.length);let p=Array.from({length:b.length+1},(_,i)=>i);for(let i=1;i<=a.length;i++){let q=[i];for(let j=1;j<=b.length;j++)q[j]=Math.min(q[j-1]+1,p[j]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=q}return 1-p[b.length]/Math.max(a.length,b.length)}
+function timeoutFetch(url,ms=6000){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);return fetch(url,{signal:c.signal,cache:'no-store'}).finally(()=>clearTimeout(t))}
+async function fetchJson(url,ms=8000){const r=await timeoutFetch(url,ms);if(!r.ok)throw Error('HTTP '+r.status);return r.json()}
+async function fetchClubElo(){
+ const base='https://raw.githubusercontent.com/alexd-toto/alexd-totopro/main/';
+ const urls=[base+'clubelo.csv?ts='+Date.now(),'https://cdn.jsdelivr.net/gh/alexd-toto/alexd-totopro@main/clubelo.csv'];
+ let last;
+ for(const u of urls){
+  try{
+   const r=await timeoutFetch(u,8000);if(!r.ok)throw Error('HTTP '+r.status);
+   const csv=await r.text(),lines=csv.trim().split(/\r?\n/);
+   if(lines.length<2)throw Error('Файл clubelo.csv пуст');
+   const heads=lines.shift().split(',').map(x=>x.trim().toLowerCase());
+   const ix=heads.indexOf('team')>=0?heads.indexOf('team'):heads.indexOf('club'),ir=heads.indexOf('elo'),ic=heads.indexOf('country');
+   if(ix<0||ir<0)throw Error('Неверный формат clubelo.csv');
+   const rows=lines.map(line=>{const c=line.split(',');return {team:c[ix],elo:Number(c[ir]),country:ic>=0?c[ic]:''}}).filter(x=>x.team&&Number.isFinite(x.elo));
+   if(rows.length)return rows;
+   throw Error('В clubelo.csv нет рейтингов');
+  }catch(e){last=e}
+ }
+ throw last||Error('clubelo.csv недоступен в GitHub');
+}
+function findElo(name,db){let best=null,score=0;for(const r of db){const s=similarity(name,r.team);if(s>score){best=r;score=s}}return score>=.88?{...best,score}:null}
+function suggestions(name,db){return db.map(r=>({team:r.team,score:similarity(name,r.team)})).filter(x=>x.score>=.48).sort((a,b)=>b.score-a.score).slice(0,3).map(x=>x.team)}
+function splitTeams(name){const p=String(name||'').split(/\s+(?:-|–|—|vs\.?|v)\s+/i);return p.length>=2?[p[0].replace(/^\s*\[\w+\]\s*/,''),p.slice(1).join(' - ')]:[String(name||''),'']}
+function getManualMatches(){
+ const parsed=typeof window.parseInput==='function'?window.parseInput($('raw')?.value||''):[];
+ return parsed.slice(0,15).map((m,i)=>{const [home,away]=splitTeams(m.name);return {num:m.num||i+1,name:m.name||`Матч ${i+1}`,home,away,players:[m.nums?.[1],m.nums?.[4],m.nums?.[7]].map(Number)}})
+}
+function dateParam(d){return dateISO(d).replace(/-/g,'')}
+async function espnScoreboard(date){
+ const u='https://site.api.espn.com/apis/site/v2/sports/soccer/all/scoreboard?dates='+date+'&limit=500';
+ return fetchJson(u,8000)
+}
+function flattenEvents(j){return (j?.events||[]).map(e=>{const c=e.competitions?.[0]||{},cs=c.competitors||[];const h=cs.find(x=>x.homeAway==='home')||cs[0],a=cs.find(x=>x.homeAway==='away')||cs[1];return {id:e.id,name:e.name||'',date:e.date,home:h?.team?.displayName||h?.team?.name||'',away:a?.team?.displayName||a?.team?.name||'',homeScore:Number(h?.score),awayScore:Number(a?.score),completed:/STATUS_FINAL|STATUS_FULL_TIME/i.test(c.status?.type?.name||c.status?.type?.state||''),venue:c.venue,league:e.league||c.league,leagueSlug:e.league?.slug||c.league?.slug,competitors:cs,officials:c.officials||[],raw:e}}).filter(x=>x.home&&x.away)}
+async function fetchEspnWindow(){
+ const urls=[
+  'https://raw.githubusercontent.com/alexd-toto/alexd-totopro/main/espn_matches.json?ts='+Date.now(),
+  'https://cdn.jsdelivr.net/gh/alexd-toto/alexd-totopro@main/espn_matches.json'
+ ];
+ let last;
+ for(const u of urls){
+  try{
+   const j=await fetchJson(u,8000);
+   const events=Array.isArray(j)?j:(Array.isArray(j.events)?j.events:[]); window.__totoproEspnUpdated=j.updated_at||j.generated_at||null;
+   if(events.length)return events.map(e=>{
+    if(e.home&&e.away&&e.competitors)return e;
+    const c=e.competitions?.[0]||{},cs=c.competitors||[];
+    const h=cs.find(x=>x.homeAway==='home')||cs[0],a=cs.find(x=>x.homeAway==='away')||cs[1];
+    return {id:e.id,name:e.name||'',date:e.date,home:h?.team?.displayName||h?.team?.name||'',away:a?.team?.displayName||a?.team?.name||'',homeScore:Number(h?.score),awayScore:Number(a?.score),completed:/STATUS_FINAL|STATUS_FULL_TIME/i.test(c.status?.type?.name||c.status?.type?.state||''),venue:c.venue,league:e.league||c.league,leagueSlug:e.league?.slug||c.league?.slug,competitors:cs,officials:c.officials||[],raw:e};
+   }).filter(x=>x.home&&x.away);
+   throw Error('В espn_matches.json нет матчей');
+  }catch(e){last=e}
+ }
+ throw last||Error('espn_matches.json недоступен в GitHub');
+}
+async function fetchStandings(slug){
+ if(!slug)return null;
+ const urls=[`https://site.api.espn.com/apis/site/v2/sports/soccer/${encodeURIComponent(slug)}/scoreboard`,`https://site.api.espn.com/apis/v2/sports/soccer/${encodeURIComponent(slug)}/standings`];
+ for(const u of urls){try{const j=await fetchJson(u,6500);const root=j?.children?.[0]||j?.standings||j;const entries=root?.standings?.entries||root?.entries||[];if(entries.length)return entries.map(x=>({name:x.team?.displayName||x.team?.name,rank:x.stats?.find(s=>s.name==='rank'||s.name==='playoffSeed')?.value,stats:x.stats||[]}))}catch(e){}}
+ return null;
+}
+function standingsRank(entries,team){if(!entries)return null;const x=entries.find(e=>similarity(team,e.name)>.88);const r=Number(x?.rank);return Number.isFinite(r)&&r>0?r:null}
+function recordFor(team,events){let w=0,d=0,l=0;for(const e of events.filter(x=>x.completed&&(similarity(team,x.home)>.9||similarity(team,x.away)>.9))){const home=similarity(team,e.home)>.9,own=home?e.homeScore:e.awayScore,opp=home?e.awayScore:e.homeScore;if(!Number.isFinite(own)||!Number.isFinite(opp))continue;if(own>opp)w++;else if(own===opp)d++;else l++}return `${w}-${d}-${l}`}
+function refereeInfo(events,fixture){const e=events.find(x=>x.id===fixture?.id);const refs=e?.officials||[];const ref=refs[0]?.displayName||refs[0]?.fullName||refs[0]?.name;return {name:ref||'Нет данных',cards:'Нет данных'} }
+function geoQuery(q){return fetchJson('https://geocoding-api.open-meteo.com/v1/search?name='+encodeURIComponent(q)+'&count=1&language=en&format=json',6500).then(j=>j.results?.[0]||null)}
+async function weatherAt(home,fixture){
+ const city=fixture?.venue?.address?.city||fixture?.venue?.city||fixture?.venue?.fullName||home;
+ try{
+  const g=await geoQuery(city);if(!g)return {label:'Нет данных',geo:null,wind:null,rain:null,temp:null};
+  const date=new Date(fixture?.date||Date.now()),day=date.toISOString().slice(0,10);
+  const j=await fetchJson(`https://api.open-meteo.com/v1/forecast?latitude=${g.latitude}&longitude=${g.longitude}&hourly=temperature_2m,precipitation,wind_speed_10m&timezone=auto&start_date=${day}&end_date=${day}`,6500);
+  const times=j.hourly?.time||[],hour=date.getHours();let ix=0,best=1e9;
+  times.forEach((t,i)=>{const h=new Date(t).getHours(),d=Math.abs(h-hour);if(d<best){best=d;ix=i}});
+  const pick=k=>Number.isFinite(Number(j.hourly?.[k]?.[ix]))?Number(j.hourly[k][ix]):null;
+  const temp=pick('temperature_2m'),rain=pick('precipitation'),wind=pick('wind_speed_10m');
+  const label=`${temp==null?'—':temp+'°C'} · осадки ${rain==null?'—':rain+' мм/ч'} · ветер ${wind==null?'—':wind+' км/ч'} · ${fixture?.date?'на время матча':'ориентир на текущий час'}`;
+  return {label,geo:g,wind,rain,temp};
+ }catch(e){return {label:'Нет данных',geo:null,wind:null,rain:null,temp:null}}
+}
+function haversine(a,b){if(!a||!b)return null;const r=6371,p=Math.PI/180,dl=(b.latitude-a.latitude)*p,dn=(b.longitude-a.longitude)*p,x=Math.sin(dl/2)**2+Math.cos(a.latitude*p)*Math.cos(b.latitude*p)*Math.sin(dn/2)**2;return 2*r*Math.asin(Math.sqrt(x))}
+async function tripDistance(homeGeo,away){try{const g=await geoQuery(away);const d=haversine(homeGeo,g);return d==null?'Нет данных':`${Math.round(d)} км${d<50?' · дерби':d>1200?' · дальний выезд':''}`}catch(e){return 'Нет данных'}}
+function fixtureFor(m,events){let best=null,sc=0;for(const e of events){const h=similarity(m.home,e.home),a=similarity(m.away,e.away),s=(h+a)/2;if(h>.78&&a>.78&&s>sc){best=e;sc=s}}return best}
+function opponentStrength(team,events,db){
+ const recent=events.filter(e=>e.completed&&(similarity(team,e.home)>.9||similarity(team,e.away)>.9)).sort((a,b)=>new Date(b.date)-new Date(a.date)).slice(0,8);
+ const vals=recent.map(e=>{const opp=similarity(team,e.home)>.9?e.away:e.home;return findElo(opp,db)?.elo}).filter(Number.isFinite);
+ return vals.length?{avg:Math.round(vals.reduce((a,b)=>a+b,0)/vals.length),n:vals.length}:null;
+}
+function busIndex(team,opp,events,db){
+ const own=findElo(team,db),strong=opp&&own&&opp.elo>=own.elo+100;
+ const games=events.filter(e=>e.completed&&(similarity(team,e.home)>.9||similarity(team,e.away)>.9)).filter(e=>{const home=similarity(team,e.home)>.9,oppName=home?e.away:e.home,oppE=findElo(oppName,db);return oppE&&own&&oppE.elo>=own.elo+100}).slice(-6);
+ if(!games.length)return 'Нет данных';
+ const avg=games.reduce((s,e)=>s+(similarity(team,e.home)>.9?e.awayScore:e.homeScore),0)/games.length;
+ return `${avg.toFixed(2)} проп./матч · ${avg<=.8?'высокий':avg<=1.2?'средний':'низкий'}`;
+}
+function eloProbs(h,a){const d=h.elo-a.elo+55,p=1/(1+Math.pow(10,-d/400));const draw=.26;return [(1-draw)*p*100,draw*100,(1-draw)*(1-p)*100]}
+function dangerScore(probs,players){if(!players||players.some(x=>!Number.isFinite(x)))return 0;const p=normRadar(players),div=p.reduce((s,x,i)=>s+Math.abs(x-probs[i]),0)/2;const top=Math.max(...probs);return div*.7+(top<48?10:0)+Math.abs(p[1]-probs[1])*.15}
+function normRadar(a){const s=a.reduce((x,y)=>x+Math.max(0,y),0);return s?a.map(x=>100*Math.max(0,x)/s):[33.3,33.3,33.4]}
+async function runRadar(){
+ const btn=$('radarRun'),status=$('radarStatus'),panel=$('radarPanel');btn.disabled=true;btn.textContent='Загружаю данные…';panel.hidden=false;panel.innerHTML='';
+ try{
+  const ms=getManualMatches();if(!ms.length)throw Error('Сначала вставьте тираж с матчами в первое поле. Радар не ищет и не добавляет матчи автоматически.');
+  status.textContent='Загружаю clubelo.csv и espn_matches.json из GitHub…';
+  const [dbResult,eventsResult]=await Promise.allSettled([fetchClubElo(),fetchEspnWindow()]);
+  const db=dbResult.status==='fulfilled'?dbResult.value:[],events=eventsResult.status==='fulfilled'?eventsResult.value:[];
+  const rows=[],missing=[],known=[];
+  for(const m of ms){
+   const eh=findElo(m.home,db),ea=findElo(m.away,db),fixture=fixtureFor(m,events);
+   if(eh&&ea)known.push({m,eh,ea,fixture});
+   else missing.push({m,home:eh?null:suggestions(m.home,db),away:ea?null:suggestions(m.away,db)});
+   const p=eh&&ea?eloProbs(eh,ea):null,oppH=opponentStrength(m.home,events,db),oppA=opponentStrength(m.away,events,db);
+   const referee=refereeInfo(events,fixture);
+   let rankH=fixture?.competitors?.find(x=>x.homeAway==='home')?.team?.record?.[0]?.summary||null,rankA=fixture?.competitors?.find(x=>x.homeAway==='away')?.team?.record?.[0]?.summary||null;
+   if(!rankH)rankH=recordFor(m.home,events);if(!rankA)rankA=recordFor(m.away,events);
+   const weather=await weatherAt(m.home,fixture);
+   const distance=weather.geo?await tripDistance(weather.geo,m.away):'Нет данных';
+   const busH=busIndex(m.home,findElo(m.away,db),events,db),busA=busIndex(m.away,findElo(m.home,db),events,db);
+   rows.push({m,eh,ea,p,fixture,oppH,oppA,referee,rankH,rankA,weather,distance,busH,busA,danger:p?dangerScore(p,m.players):0});
+  }
+  rows.sort((a,b)=>b.danger-a.danger);
+  const doubles=new Set(rows.filter(x=>x.p).slice(0,4).map(x=>x.m.num));
+  panel.innerHTML=`<div style="font-size:12px;color:#c6d9ef;margin:0 0 8px">ClubElo: ${db.length?db.length+' команд · '+dateISO(new Date()):'недоступен'} · ESPN: ${events.length} событий · данные только по найденным матчам</div>
+  ${dbResult.status==='rejected'?`<p class="radar-none">ClubElo: ${esc(dbResult.reason?.message||'нет данных')}. Внешний Elo не записан.</p>`:''}
+  <table><thead><tr><th>№ / матч</th><th>ClubElo хозяева / гости</th><th>Вероятность Elo 1/X/2</th><th>Соперники по загруженной истории ESPN</th><th>Место / В-Н-П</th><th>Судья / ЖК-КК</th><th>Погода / выезд</th><th>Индекс автобуса</th><th>Пул / риск</th></tr></thead><tbody>
+  ${rows.map(x=>{const miss=[];if(!x.eh)miss.push(`${esc(x.m.home)}: ${x.missingHome||'нет данных'}`);if(!x.ea)miss.push(`${esc(x.m.away)}: нет данных`);const probs=x.p?x.p.map(v=>v.toFixed(1)+'%').join(' / '):'Нет данных';const pool=x.m.players.every(Number.isFinite)?normRadar(x.m.players).map(v=>v.toFixed(0)+'%').join(' / '):'Нет данных';const suggestionsHtml=[!x.eh?`<br><span class="radar-none">Хозяева: похожие — ${esc(suggestions(x.m.home,db).join(', ')||'нет')}</span>`:'',!x.ea?`<br><span class="radar-none">Гости: похожие — ${esc(suggestions(x.m.away,db).join(', ')||'нет')}</span>`:''].join('');return `<tr><td>${x.m.num}. ${esc(x.m.name)} ${doubles.has(x.m.num)?'<span class="radar-match">[ДВОЙНИК]</span>':''}${suggestionsHtml}</td><td>${x.eh?x.eh.elo.toFixed(0):'Нет данных'} / ${x.ea?x.ea.elo.toFixed(0):'Нет данных'}</td><td>${probs}</td><td>Х: ${x.oppH?x.oppH.avg+' ('+x.oppH.n+')':'Нет данных'}<br>Г: ${x.oppA?x.oppA.avg+' ('+x.oppA.n+')':'Нет данных'}</td><td>Х: ${esc(x.rankH||'Нет данных')}<br>Г: ${esc(x.rankA||'Нет данных')}</td><td>${esc(x.referee.name)}<br>ЖК/КК: ${esc(x.referee.cards)}</td><td>${esc(x.weather.label)}<br>${esc(x.distance)}</td><td>Х: ${esc(x.busH)}<br>Г: ${esc(x.busA)}</td><td>${pool}<br>${x.p?'Δ '+x.danger.toFixed(1):'Нет Elo'}</td></tr>`}).join('')}
+  </tbody></table><p style="font-size:10px;color:#a9bdd7;line-height:1.5;margin-top:8px">Примечания: ClubElo не подменяет отсутствующий клуб рейтингом 1500. Средний Elo соперников рассчитан по доступным завершённым событиям из espn_matches.json; индекс автобуса — среднее число пропущенных против соперников с преимуществом Elo ≥100. ESPN не предоставляет стабильную историческую статистику ЖК/КК судей в открытом scoreboard: при отсутствии подтверждённых данных выводится «Нет данных». Погода — текущие условия в геокодированном городе хозяев, не архивный прогноз на время начала матча. Ранг ESPN часто заменён балансом В-Н-П, если таблица не доступна.</p>`;
+  // Передаём в модель только подтверждённые погодные показатели на час матча.
+  window.__totoproRadarFactors = {};
+  rows.forEach(x=>{window.__totoproRadarFactors[String(x.m.num)]={weather:{wind:x.weather?.wind,rain:x.weather?.rain,temp:x.weather?.temp},referee:x.referee?.name||null};});
+  // FootyWow Elo field: обновляем только строки, где оба клуба реально найдены; пропуски остаются пустыми.
+  const input=$('footyEloInput');if(input){const byNum=new Map(rows.map(x=>[x.m.num,x]));input.value=Array.from({length:15},(_,i)=>{const x=byNum.get(i+1);return x?.eh&&x?.ea?`${Math.round(x.eh.elo)};${Math.round(x.ea.elo)}`:''}).join('\n')}
+  // Пересчитываем карточки и портфель тем же штатным движком, без отдельной модели радара.
+  try{
+   if(typeof window.buildAnalysis==='function' && typeof window.regenerateCoupons==='function'){
+    matches=buildAnalysis($('raw').value);
+    regenerateCoupons();
+    const note=$('radarStatus');
+    if(note) note.textContent += ' · модель и двойники пересчитаны с учётом найденного Elo и погодного риска';
+   }
+  }catch(recalcError){status.textContent='Радар собрал данные, но штатный пересчёт не выполнен: '+(recalcError?.message||recalcError);}
+  status.textContent=`Готово: ${ms.length} матчей · ClubElo ${db.length?'загружен из GitHub':'недоступен'} · ESPN ${events.length?'загружен из GitHub':'недоступен'} · найденные Elo и подтверждённая погода переданы в модель; судейские карточки без источника не учитываются.`;
+ }catch(e){status.textContent='Радар остановлен: '+(e?.message||e);panel.hidden=true}
+ finally{btn.disabled=false;btn.textContent='⚡ Запустить радар'}
+}
+window.buildAnalysis=buildAnalysis;
+window.regenerateCoupons=regenerateCoupons;
+window.matches=matches;
+function normRadarFallback(a){return normRadar(a)}
+$('radarRun')?.addEventListener('click',runRadar);
+const draw=$('draw'),raw=$('raw'),radar=$('totoproRadar');
+if(draw&&raw&&radar){raw.parentNode.insertBefore(radar,raw)}
+})();
+</script>
+
 </body></html>
