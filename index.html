@@ -1147,7 +1147,15 @@ const aliases={
 const aliasToCanon=new Map();
 for(const [k,arr] of Object.entries(aliases)){aliasToCanon.set(clean(k),k);for(const a of arr)aliasToCanon.set(clean(a),k);aliasToCanon.set(clean(translit(arr[0]||k)),k)}
 function canon(s){let n=clean(s).replace(/(fc|cf|sc|afc|club|footballclub)$/,'');return aliasToCanon.get(n)||aliasToCanon.get(clean(translit(s)))||n}
-function similarity(a,b){a=canon(a);b=canon(b);if(!a||!b)return 0;if(a===b)return 1;if(a.includes(b)||b.includes(a))return Math.min(a.length,b.length)/Math.max(a.length,b.length);let p=Array.from({length:b.length+1},(_,i)=>i);for(let i=1;i<=a.length;i++){let q=[i];for(let j=1;j<=b.length;j++)q[j]=Math.min(q[j-1]+1,p[j]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=q}return 1-p[b.length]/Math.max(a.length,b.length)}
+function similarity(a,b){
+ const rawA=canon(a),rawB=canon(b);if(!rawA||!rawB)return 0;
+ if(rawA===rawB)return 1;
+ const edit=(x,y)=>{if(!x||!y)return 0;if(x===y)return 1;let p=Array.from({length:y.length+1},(_,i)=>i);for(let i=1;i<=x.length;i++){let q=[i];for(let j=1;j<=y.length;j++)q[j]=Math.min(q[j-1]+1,p[j]+1,p[j-1]+(x[i-1]===y[j-1]?0:1));p=q}return 1-p[y.length]/Math.max(x.length,y.length)};
+ const compact=Math.max(edit(rawA,rawB),rawA.includes(rawB)||rawB.includes(rawA)?Math.min(rawA.length,rawB.length)/Math.max(rawA.length,rawB.length):0);
+ const ta=rawA.match(/[a-z0-9]{3,}/g)||[],tb=rawB.match(/[a-z0-9]{3,}/g)||[];
+ const overlap=ta.length&&tb.length?ta.filter(x=>tb.some(y=>x===y||Math.min(x.length,y.length)>=5&&(x.includes(y)||y.includes(x)))).length/Math.max(ta.length,tb.length):0;
+ return Math.max(compact,overlap*.94);
+}
 function timeoutFetch(url,ms=6000){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);return fetch(url,{signal:c.signal,cache:'no-store'}).finally(()=>clearTimeout(t))}
 async function fetchJson(url,ms=8000){const r=await timeoutFetch(url,ms);if(!r.ok)throw Error('HTTP '+r.status);return r.json()}
 async function fetchClubElo(){
@@ -1169,7 +1177,7 @@ async function fetchClubElo(){
  }
  throw last||Error('clubelo.csv недоступен в GitHub');
 }
-function findElo(name,db){let best=null,score=0;for(const r of db){const s=similarity(name,r.team);if(s>score){best=r;score=s}}return score>=.88?{...best,score}:null}
+function findElo(name,db){let best=null,score=0;for(const r of db){const s=similarity(name,r.team);if(s>score){best=r;score=s}}return score>=.82?{...best,score}:null}
 function suggestions(name,db){return db.map(r=>({team:r.team,score:similarity(name,r.team)})).filter(x=>x.score>=.48).sort((a,b)=>b.score-a.score).slice(0,3).map(x=>x.team)}
 function splitTeams(name){const p=String(name||'').split(/\s+(?:-|–|—|vs\.?|v)\s+/i);return p.length>=2?[p[0].replace(/^\s*\[\w+\]\s*/,''),p.slice(1).join(' - ')]:[String(name||''),'']}
 function getManualMatches(){
@@ -1222,7 +1230,7 @@ async function fetchStandings(slug){
  return null;
 }
 function standingsRank(entries,team){if(!entries)return null;const x=entries.find(e=>similarity(team,e.name)>.88);const r=Number(x?.rank);return Number.isFinite(r)&&r>0?r:null}
-function recordFor(team,events){let w=0,d=0,l=0;for(const e of events.filter(x=>x.completed&&(similarity(team,x.home)>.9||similarity(team,x.away)>.9))){const home=similarity(team,e.home)>.9,own=home?e.homeScore:e.awayScore,opp=home?e.awayScore:e.homeScore;if(!Number.isFinite(own)||!Number.isFinite(opp))continue;if(own>opp)w++;else if(own===opp)d++;else l++}return `${w}-${d}-${l}`}
+function recordFor(team,events){let w=0,d=0,l=0;for(const e of events.filter(x=>x.completed&&(similarity(team,x.home)>.79||similarity(team,x.away)>.79))){const home=similarity(team,e.home)>.9,own=home?e.homeScore:e.awayScore,opp=home?e.awayScore:e.homeScore;if(!Number.isFinite(own)||!Number.isFinite(opp))continue;if(own>opp)w++;else if(own===opp)d++;else l++}return `${w}-${d}-${l}`}
 function refereeInfo(events,fixture){const e=events.find(x=>x.id===fixture?.id);const refs=e?.officials||[];const ref=refs[0]?.displayName||refs[0]?.fullName||refs[0]?.name;return {name:ref||'Нет данных',cards:'Нет данных'} }
 function geoQuery(q){return fetchJson('https://geocoding-api.open-meteo.com/v1/search?name='+encodeURIComponent(q)+'&count=1&language=en&format=json',6500).then(j=>j.results?.[0]||null)}
 async function weatherAt(home,fixture){
@@ -1241,15 +1249,15 @@ async function weatherAt(home,fixture){
 }
 function haversine(a,b){if(!a||!b)return null;const r=6371,p=Math.PI/180,dl=(b.latitude-a.latitude)*p,dn=(b.longitude-a.longitude)*p,x=Math.sin(dl/2)**2+Math.cos(a.latitude*p)*Math.cos(b.latitude*p)*Math.sin(dn/2)**2;return 2*r*Math.asin(Math.sqrt(x))}
 async function tripDistance(homeGeo,away){try{const g=await geoQuery(away);const d=haversine(homeGeo,g);return d==null?'Нет данных':`${Math.round(d)} км${d<50?' · дерби':d>1200?' · дальний выезд':''}`}catch(e){return 'Нет данных'}}
-function fixtureFor(m,events){let best=null,sc=0;for(const e of events){const h=similarity(m.home,e.home),a=similarity(m.away,e.away),s=(h+a)/2;if(h>.78&&a>.78&&s>sc){best=e;sc=s}}return best}
+function fixtureFor(m,events){let best=null,sc=0;for(const e of events){const h=similarity(m.home,e.home),a=similarity(m.away,e.away),s=(h+a)/2;if(h>.80&&a>.80&&s>sc){best=e;sc=s}}return best}
 function opponentStrength(team,events,db){
- const recent=events.filter(e=>e.completed&&(similarity(team,e.home)>.9||similarity(team,e.away)>.9)).sort((a,b)=>new Date(b.date)-new Date(a.date)).slice(0,8);
- const vals=recent.map(e=>{const opp=similarity(team,e.home)>.9?e.away:e.home;return findElo(opp,db)?.elo}).filter(Number.isFinite);
+ const recent=events.filter(e=>e.completed&&(similarity(team,e.home)>.79||similarity(team,e.away)>.79)).sort((a,b)=>new Date(b.date)-new Date(a.date)).slice(0,8);
+ const vals=recent.map(e=>{const opp=similarity(team,e.home)>.79?e.away:e.home;return findElo(opp,db)?.elo}).filter(Number.isFinite);
  return vals.length?{avg:Math.round(vals.reduce((a,b)=>a+b,0)/vals.length),n:vals.length}:null;
 }
 function busIndex(team,opp,events,db){
  const own=findElo(team,db),strong=opp&&own&&opp.elo>=own.elo+100;
- const games=events.filter(e=>e.completed&&(similarity(team,e.home)>.9||similarity(team,e.away)>.9)).filter(e=>{const home=similarity(team,e.home)>.9,oppName=home?e.away:e.home,oppE=findElo(oppName,db);return oppE&&own&&oppE.elo>=own.elo+100}).slice(-6);
+ const games=events.filter(e=>e.completed&&(similarity(team,e.home)>.79||similarity(team,e.away)>.79)).filter(e=>{const home=similarity(team,e.home)>.79,oppName=home?e.away:e.home,oppE=findElo(oppName,db);return oppE&&own&&oppE.elo>=own.elo+100}).slice(-6);
  if(!games.length)return 'Нет данных';
  const avg=games.reduce((s,e)=>s+(similarity(team,e.home)>.9?e.awayScore:e.homeScore),0)/games.length;
  return `${avg.toFixed(2)} проп./матч · ${avg<=.8?'высокий':avg<=1.2?'средний':'низкий'}`;
@@ -1278,13 +1286,27 @@ async function runRadar(){
    const busH=busIndex(m.home,findElo(m.away,db),events,db),busA=busIndex(m.away,findElo(m.home,db),events,db);
    rows.push({m,eh,ea,p,fixture,oppH,oppA,referee,rankH,rankA,weather,distance,busH,busA,danger:p?dangerScore(p,m.players):0});
   }
+  const historyCoverage=ms.map(m=>{
+   const [home,away]=[m.home,m.away];
+   const h=events.filter(e=>e.completed&&(similarity(home,e.home)>.79||similarity(home,e.away)>.79)).length;
+   const a=events.filter(e=>e.completed&&(similarity(away,e.home)>.79||similarity(away,e.away)>.79)).length;
+   const fixture=fixtureFor(m,events);
+   return {num:m.num,home:h,away:a,fixture:!!fixture};
+  });
+  window.__totoproRadarDiagnostics={
+   manualMatches:ms.length,
+   fixtureMatches:historyCoverage.filter(x=>x.fixture).length,
+   teamsWithHistory:historyCoverage.reduce((n,x)=>n+(x.home>0?1:0)+(x.away>0?1:0),0),
+   teamSlots:ms.length*2,
+   historyCoverage
+  };
   rows.sort((a,b)=>b.danger-a.danger);
   const doubles=new Set(rows.filter(x=>x.p).slice(0,4).map(x=>x.m.num));
-  panel.innerHTML=`<div style="font-size:12px;color:#c6d9ef;margin:0 0 8px">ClubElo: ${db.length?db.length+' команд · '+dateISO(new Date()):'недоступен'} · ESPN: ${events.length} событий (календарь ${window.__totoproEspnCalendarCount||0} · история ${window.__totoproEspnHistoryCount||0}) · данные только по совпавшим командам</div>
+  panel.innerHTML=`<div style="font-size:12px;color:#c6d9ef;margin:0 0 8px">ClubElo: ${db.length?db.length+' команд':'недоступен'} · ESPN: ${events.length} событий (календарь ${window.__totoproEspnCalendarCount||0} · история ${window.__totoproEspnHistoryCount||0}) · совпадения: ${window.__totoproRadarDiagnostics?.fixtureMatches||0}/15 матчей · история: ${window.__totoproRadarDiagnostics?.teamsWithHistory||0}/30 команд</div>
   ${dbResult.status==='rejected'?`<p class="radar-none">ClubElo: ${esc(dbResult.reason?.message||'нет данных')}. Внешний Elo не записан.</p>`:''}
   <div class="scroll" style="max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch"><table style="min-width:1050px"><thead><tr><th>№ / матч</th><th>ClubElo хозяева / гости</th><th>Вероятность Elo 1/X/2</th><th>Соперники по загруженной истории ESPN</th><th>Место / В-Н-П</th><th>Судья / ЖК-КК</th><th>Погода / выезд</th><th>Индекс автобуса</th><th>Пул / риск</th></tr></thead><tbody>
-  ${rows.map(x=>{const miss=[];if(!x.eh)miss.push(`${esc(x.m.home)}: ${x.missingHome||'нет данных'}`);if(!x.ea)miss.push(`${esc(x.m.away)}: нет данных`);const probs=x.p?x.p.map(v=>v.toFixed(1)+'%').join(' / '):'Нет данных';const pool=x.m.players.every(Number.isFinite)?normRadar(x.m.players).map(v=>v.toFixed(0)+'%').join(' / '):'Нет данных';const suggestionsHtml=[!x.eh?`<br><span class="radar-none">Хозяева: похожие — ${esc(suggestions(x.m.home,db).join(', ')||'нет')}</span>`:'',!x.ea?`<br><span class="radar-none">Гости: похожие — ${esc(suggestions(x.m.away,db).join(', ')||'нет')}</span>`:''].join('');return `<tr><td>${x.m.num}. ${esc(x.m.name)} ${doubles.has(x.m.num)?'<span class="radar-match">[ДВОЙНИК]</span>':''}${suggestionsHtml}</td><td>${x.eh?x.eh.elo.toFixed(0):'Нет данных'} / ${x.ea?x.ea.elo.toFixed(0):'Нет данных'}</td><td>${probs}</td><td>Х: ${x.oppH?x.oppH.avg+' ('+x.oppH.n+')':'Нет данных'}<br>Г: ${x.oppA?x.oppA.avg+' ('+x.oppA.n+')':'Нет данных'}</td><td>Х: ${esc(x.rankH||'Нет данных')}<br>Г: ${esc(x.rankA||'Нет данных')}</td><td>${esc(x.referee.name)}<br>ЖК/КК: ${esc(x.referee.cards)}</td><td>${esc(x.weather.label)}<br>${esc(x.distance)}</td><td>Х: ${esc(x.busH)}<br>Г: ${esc(x.busA)}</td><td>${pool}<br>${x.p?'Δ '+x.danger.toFixed(1):'Нет Elo'}</td></tr>`}).join('')}
-  </tbody></table></div><p style="font-size:10px;color:#a9bdd7;line-height:1.5;margin-top:8px">Примечания: ClubElo не подменяет отсутствующий клуб рейтингом 1500. Средний Elo соперников рассчитан по доступным завершённым событиям из espn_matches.json; индекс автобуса — среднее число пропущенных против соперников с преимуществом Elo ≥100. ESPN не предоставляет стабильную историческую статистику ЖК/КК судей в открытом scoreboard: при отсутствии подтверждённых данных выводится «Нет данных». Погода — текущие условия в геокодированном городе хозяев, не архивный прогноз на время начала матча. Ранг ESPN часто заменён балансом В-Н-П, если таблица не доступна.</p>`;
+  ${rows.map(x=>{const miss=[];if(!x.eh)miss.push(`${esc(x.m.home)}: ${x.missingHome||'нет данных'}`);if(!x.ea)miss.push(`${esc(x.m.away)}: нет данных`);const probs=x.p?x.p.map(v=>v.toFixed(1)+'%').join(' / '):'Нет данных';const pool=x.m.players.every(Number.isFinite)?normRadar(x.m.players).map(v=>v.toFixed(0)+'%').join(' / '):'Нет данных';const suggestionsHtml=[!x.eh?`<br><span class="radar-none">Хозяева: похожие — ${esc(suggestions(x.m.home,db).join(', ')||'нет')}</span>`:'',!x.ea?`<br><span class="radar-none">Гости: похожие — ${esc(suggestions(x.m.away,db).join(', ')||'нет')}</span>`:''].join('');return `<tr><td>${x.m.num}. ${esc(x.m.name)}<br><small>${x.fixture?'ESPN: матч найден':'ESPN: матч не найден'}</small> ${doubles.has(x.m.num)?'<span class="radar-match">[ДВОЙНИК]</span>':''}${suggestionsHtml}</td><td>${x.eh?x.eh.elo.toFixed(0):'Нет данных'} / ${x.ea?x.ea.elo.toFixed(0):'Нет данных'}</td><td>${probs}</td><td>Х: ${x.oppH?x.oppH.avg+' ('+x.oppH.n+')':'Нет данных'}<br>Г: ${x.oppA?x.oppA.avg+' ('+x.oppA.n+')':'Нет данных'}</td><td>Х: ${esc(x.rankH||'Нет данных')}<br>Г: ${esc(x.rankA||'Нет данных')}</td><td>${esc(x.referee.name)}<br>ЖК/КК: ${esc(x.referee.cards)}</td><td>${esc(x.weather.label)}<br>${esc(x.distance)}</td><td>Х: ${esc(x.busH)}<br>Г: ${esc(x.busA)}</td><td>${pool}<br>${x.p?'Δ '+x.danger.toFixed(1):'Нет Elo'}</td></tr>`}).join('')}
+  </tbody></table></div><p style="font-size:10px;color:#a9bdd7;line-height:1.5;margin-top:8px">Примечания: ClubElo не подменяет отсутствующий клуб рейтингом 1500. Исторические матчи сопоставляются по нормализованным и транслитерированным названиям; при низкой уверенности совпадение не засчитывается. Средний Elo соперников рассчитывается только при наличии Elo; индекс автобуса — среднее число пропущенных против соперников с преимуществом Elo ≥100. ESPN не предоставляет стабильную историческую статистику ЖК/КК судей в открытом scoreboard: при отсутствии подтверждённых данных выводится «Нет данных». Погода — текущие условия в геокодированном городе хозяев, не архивный прогноз на время начала матча. Ранг ESPN часто заменён балансом В-Н-П, если таблица не доступна.</p>`;
   // Передаём в модель только подтверждённые погодные показатели на час матча.
   window.__totoproRadarFactors = {};
   rows.forEach(x=>{window.__totoproRadarFactors[String(x.m.num)]={weather:{wind:x.weather?.wind,rain:x.weather?.rain,temp:x.weather?.temp},referee:x.referee?.name||null};});
@@ -1299,7 +1321,7 @@ async function runRadar(){
     if(note) note.textContent += ' · модель и двойники пересчитаны с учётом найденного Elo и погодного риска';
    }
   }catch(recalcError){status.textContent='Радар собрал данные, но штатный пересчёт не выполнен: '+(recalcError?.message||recalcError);}
-  status.textContent=`Готово: ${ms.length} матчей · ClubElo ${db.length?'загружен из GitHub':'недоступен'} · ESPN ${events.length?'загружен из GitHub':'недоступен'} · найденные Elo и подтверждённая погода переданы в модель; судейские карточки без источника не учитываются.`;
+  status.textContent=`Готово: ${ms.length} матчей · ClubElo ${db.length?'загружен из GitHub':'недоступен'} · ESPN ${events.length?'загружен из GitHub':'недоступен'} · найденные Elo и подтверждённые погодные показатели переданы в модель; история ESPN показана отдельно; судейские карточки без источника не учитываются.`;
  }catch(e){status.textContent='Радар остановлен: '+(e?.message||e);panel.hidden=true}
  finally{btn.disabled=false;btn.textContent='⚡ Запустить радар'}
 }
