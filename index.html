@@ -1182,6 +1182,14 @@ async function espnScoreboard(date){
  return fetchJson(u,8000)
 }
 function flattenEvents(j){return (j?.events||[]).map(e=>{const c=e.competitions?.[0]||{},cs=c.competitors||[];const h=cs.find(x=>x.homeAway==='home')||cs[0],a=cs.find(x=>x.homeAway==='away')||cs[1];return {id:e.id,name:e.name||'',date:e.date,home:h?.team?.displayName||h?.team?.name||'',away:a?.team?.displayName||a?.team?.name||'',homeScore:Number(h?.score),awayScore:Number(a?.score),completed:/STATUS_FINAL|STATUS_FULL_TIME/i.test(c.status?.type?.name||c.status?.type?.state||''),venue:c.venue,league:e.league||c.league,leagueSlug:e.league?.slug||c.league?.slug,competitors:cs,officials:c.officials||[],raw:e}}).filter(x=>x.home&&x.away)}
+function normalizeEspnEvent(e){
+ const c=e.competitions?.[0]||{},cs=c.competitors||[];
+ const h=cs.find(x=>x.homeAway==='home')||cs[0],a=cs.find(x=>x.homeAway==='away')||cs[1];
+ const state=c.status?.type?.state||e.status?.type?.state||'';
+ const statusName=c.status?.type?.name||e.status?.type?.name||'';
+ const completed=!!(c.status?.type?.completed||e.status?.type?.completed||/STATUS_FINAL|STATUS_FULL_TIME/i.test(statusName)||state==='post');
+ return {id:e.id,name:e.name||'',date:e.date,home:h?.team?.displayName||h?.team?.name||'',away:a?.team?.displayName||a?.team?.name||'',homeScore:Number(h?.score),awayScore:Number(a?.score),completed,venue:c.venue,league:e.league||c.league,leagueSlug:e.league?.slug||c.league?.slug,competitors:cs,officials:c.officials||[],raw:e};
+}
 async function fetchEspnWindow(){
  const urls=[
   'https://raw.githubusercontent.com/alexd-toto/alexd-totopro/main/espn_matches.json?ts='+Date.now(),
@@ -1190,15 +1198,19 @@ async function fetchEspnWindow(){
  let last;
  for(const u of urls){
   try{
-   const j=await fetchJson(u,8000);
-   const events=Array.isArray(j)?j:(Array.isArray(j.events)?j.events:[]); window.__totoproEspnUpdated=j.updated_at||j.generated_at||null;
-   if(events.length)return events.map(e=>{
-    if(e.home&&e.away&&e.competitors)return e;
-    const c=e.competitions?.[0]||{},cs=c.competitors||[];
-    const h=cs.find(x=>x.homeAway==='home')||cs[0],a=cs.find(x=>x.homeAway==='away')||cs[1];
-    return {id:e.id,name:e.name||'',date:e.date,home:h?.team?.displayName||h?.team?.name||'',away:a?.team?.displayName||a?.team?.name||'',homeScore:Number(h?.score),awayScore:Number(a?.score),completed:/STATUS_FINAL|STATUS_FULL_TIME/i.test(c.status?.type?.name||c.status?.type?.state||''),venue:c.venue,league:e.league||c.league,leagueSlug:e.league?.slug||c.league?.slug,competitors:cs,officials:c.officials||[],raw:e};
-   }).filter(x=>x.home&&x.away);
-   throw Error('В espn_matches.json нет матчей');
+   const j=await fetchJson(u,12000);
+   const calendar=Array.isArray(j)?j:(Array.isArray(j.events)?j.events:[]);
+   const history=Array.isArray(j.history_events)?j.history_events:[];
+   window.__totoproEspnUpdated=j.updated_at||j.generated_at||null;
+   window.__totoproEspnCalendarCount=calendar.length;
+   window.__totoproEspnHistoryCount=history.length;
+   const merged=new Map();
+   for(const e of [...calendar,...history]){
+    const n=e.home&&e.away&&e.competitors?e:normalizeEspnEvent(e);
+    if(n.home&&n.away)merged.set(String(n.id||`${n.date}|${n.home}|${n.away}`),n);
+   }
+   if(merged.size)return [...merged.values()];
+   throw Error('В espn_matches.json нет распознанных событий');
   }catch(e){last=e}
  }
  throw last||Error('espn_matches.json недоступен в GitHub');
@@ -1268,11 +1280,11 @@ async function runRadar(){
   }
   rows.sort((a,b)=>b.danger-a.danger);
   const doubles=new Set(rows.filter(x=>x.p).slice(0,4).map(x=>x.m.num));
-  panel.innerHTML=`<div style="font-size:12px;color:#c6d9ef;margin:0 0 8px">ClubElo: ${db.length?db.length+' команд · '+dateISO(new Date()):'недоступен'} · ESPN: ${events.length} событий · данные только по найденным матчам</div>
+  panel.innerHTML=`<div style="font-size:12px;color:#c6d9ef;margin:0 0 8px">ClubElo: ${db.length?db.length+' команд · '+dateISO(new Date()):'недоступен'} · ESPN: ${events.length} событий (календарь ${window.__totoproEspnCalendarCount||0} · история ${window.__totoproEspnHistoryCount||0}) · данные только по совпавшим командам</div>
   ${dbResult.status==='rejected'?`<p class="radar-none">ClubElo: ${esc(dbResult.reason?.message||'нет данных')}. Внешний Elo не записан.</p>`:''}
-  <table><thead><tr><th>№ / матч</th><th>ClubElo хозяева / гости</th><th>Вероятность Elo 1/X/2</th><th>Соперники по загруженной истории ESPN</th><th>Место / В-Н-П</th><th>Судья / ЖК-КК</th><th>Погода / выезд</th><th>Индекс автобуса</th><th>Пул / риск</th></tr></thead><tbody>
+  <div class="scroll" style="max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch"><table style="min-width:1050px"><thead><tr><th>№ / матч</th><th>ClubElo хозяева / гости</th><th>Вероятность Elo 1/X/2</th><th>Соперники по загруженной истории ESPN</th><th>Место / В-Н-П</th><th>Судья / ЖК-КК</th><th>Погода / выезд</th><th>Индекс автобуса</th><th>Пул / риск</th></tr></thead><tbody>
   ${rows.map(x=>{const miss=[];if(!x.eh)miss.push(`${esc(x.m.home)}: ${x.missingHome||'нет данных'}`);if(!x.ea)miss.push(`${esc(x.m.away)}: нет данных`);const probs=x.p?x.p.map(v=>v.toFixed(1)+'%').join(' / '):'Нет данных';const pool=x.m.players.every(Number.isFinite)?normRadar(x.m.players).map(v=>v.toFixed(0)+'%').join(' / '):'Нет данных';const suggestionsHtml=[!x.eh?`<br><span class="radar-none">Хозяева: похожие — ${esc(suggestions(x.m.home,db).join(', ')||'нет')}</span>`:'',!x.ea?`<br><span class="radar-none">Гости: похожие — ${esc(suggestions(x.m.away,db).join(', ')||'нет')}</span>`:''].join('');return `<tr><td>${x.m.num}. ${esc(x.m.name)} ${doubles.has(x.m.num)?'<span class="radar-match">[ДВОЙНИК]</span>':''}${suggestionsHtml}</td><td>${x.eh?x.eh.elo.toFixed(0):'Нет данных'} / ${x.ea?x.ea.elo.toFixed(0):'Нет данных'}</td><td>${probs}</td><td>Х: ${x.oppH?x.oppH.avg+' ('+x.oppH.n+')':'Нет данных'}<br>Г: ${x.oppA?x.oppA.avg+' ('+x.oppA.n+')':'Нет данных'}</td><td>Х: ${esc(x.rankH||'Нет данных')}<br>Г: ${esc(x.rankA||'Нет данных')}</td><td>${esc(x.referee.name)}<br>ЖК/КК: ${esc(x.referee.cards)}</td><td>${esc(x.weather.label)}<br>${esc(x.distance)}</td><td>Х: ${esc(x.busH)}<br>Г: ${esc(x.busA)}</td><td>${pool}<br>${x.p?'Δ '+x.danger.toFixed(1):'Нет Elo'}</td></tr>`}).join('')}
-  </tbody></table><p style="font-size:10px;color:#a9bdd7;line-height:1.5;margin-top:8px">Примечания: ClubElo не подменяет отсутствующий клуб рейтингом 1500. Средний Elo соперников рассчитан по доступным завершённым событиям из espn_matches.json; индекс автобуса — среднее число пропущенных против соперников с преимуществом Elo ≥100. ESPN не предоставляет стабильную историческую статистику ЖК/КК судей в открытом scoreboard: при отсутствии подтверждённых данных выводится «Нет данных». Погода — текущие условия в геокодированном городе хозяев, не архивный прогноз на время начала матча. Ранг ESPN часто заменён балансом В-Н-П, если таблица не доступна.</p>`;
+  </tbody></table></div><p style="font-size:10px;color:#a9bdd7;line-height:1.5;margin-top:8px">Примечания: ClubElo не подменяет отсутствующий клуб рейтингом 1500. Средний Elo соперников рассчитан по доступным завершённым событиям из espn_matches.json; индекс автобуса — среднее число пропущенных против соперников с преимуществом Elo ≥100. ESPN не предоставляет стабильную историческую статистику ЖК/КК судей в открытом scoreboard: при отсутствии подтверждённых данных выводится «Нет данных». Погода — текущие условия в геокодированном городе хозяев, не архивный прогноз на время начала матча. Ранг ESPN часто заменён балансом В-Н-П, если таблица не доступна.</p>`;
   // Передаём в модель только подтверждённые погодные показатели на час матча.
   window.__totoproRadarFactors = {};
   rows.forEach(x=>{window.__totoproRadarFactors[String(x.m.num)]={weather:{wind:x.weather?.wind,rain:x.weather?.rain,temp:x.weather?.temp},referee:x.referee?.name||null};});
