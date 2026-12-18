@@ -812,6 +812,16 @@ function makeCoupons(ms){
  // Threshold utility deliberately rewards a ticket reaching 12+ and 13+ more than
  // merely adding another low-hit ticket. The portfolio objective is max-coverage.
  const utility=h=>(h>=12?4:0)+(h>=13?8:0)+(h>=14?20:0)+(h>=15?100:0)+.001*h;
+ // Controlled-coverage regularisation: coverage remains the main objective,
+ // but a ticket is penalised when it drifts too far from the model anchor.
+ // The anchor is the probability-best feasible ticket; its log-probability
+ // is the reference, so the probability penalty is non-negative and stable.
+ const anchorLogp=candidates.find(c=>c.key===anchorKey)?.logp??-Infinity;
+ const deviationPenaltyPerStep=.012;
+ const probabilityPenaltyWeight=.002;
+ const candidatePenalty=c=>
+  Math.abs(c.deviations-preferredDeviation)*deviationPenaltyPerStep+
+  Math.max(0,anchorLogp-c.logp)*probabilityPenaltyWeight;
  const bestHits=new Uint8Array(simulationCount),selected=[],selectedIndexes=new Set();
  const anchorIndex=candidates.findIndex(c=>c.key===anchorKey);
  if(anchorIndex<0)throw Error('Основной прогноз модели не попал в пул кандидатов.');
@@ -823,12 +833,10 @@ function makeCoupons(ms){
    if(selectedIndexes.has(ci))continue;
    const hits=hitMatrix[ci];let gain=0;
    for(let s=0;s<simulationCount;s++)gain+=utility(Math.max(bestHits[s],hits[s]))-utility(bestHits[s]);
-   const d=candidates[ci].deviations;
-   // Soft preference only: no candidate is rejected for being near another ticket
-   // or for being outside the 2–4 deviation band.
-   const deviationGap=Math.max(0,Math.abs(d-preferredDeviation)-1);
-   const deviationBonus=deviationGap===0?0.00003:-deviationGap*0.000012;
-   const score=gain/simulationCount+candidates[ci].logp*.0005+deviationBonus+rng()*0.000000001;
+   // No hard Hamming-distance filter: similar tickets remain eligible.
+   // The regulariser only trades a small amount of coverage for controlled
+   // distance from the anchor and higher model probability.
+   const score=gain/simulationCount-candidatePenalty(candidates[ci])+rng()*0.000000001;
    if(score>bestScore){bestScore=score;bestIndex=ci;}
   }
   if(bestIndex<0)break;
@@ -848,13 +856,22 @@ function makeCoupons(ms){
   for(let j=0;j<selected.length;j++){if(j===slot)continue;const ix=candidates.indexOf(selected[j]),rowHits=hitMatrix[ix];for(let q=0;q<simulationCount;q++)if(rowHits[q]>baseHits[q])baseHits[q]=rowHits[q];}
   let bestIndex=currentIndex,bestScore=0;
   for(let q=0;q<simulationCount;q++)bestScore+=utility(Math.max(baseHits[q],hitMatrix[currentIndex][q]));
+  bestScore=bestScore/simulationCount-candidatePenalty(candidates[currentIndex]);
   for(let ci=0;ci<candidates.length;ci++){
    if(selected.includes(candidates[ci]))continue;
    const rowHits=hitMatrix[ci];let score=0;
    for(let q=0;q<simulationCount;q++)score+=utility(Math.max(baseHits[q],rowHits[q]));
+   score=score/simulationCount-candidatePenalty(candidates[ci]);
    if(score>bestScore+1e-9){bestScore=score;bestIndex=ci;}
   }
   if(bestIndex!==currentIndex){selected[slot]=candidates[bestIndex];localSearchSwaps++;}
+ }
+ // Refresh portfolio maxima after the first local-search pass. Without this,
+ // breakout weights would be calculated from the pre-refinement greedy package.
+ bestHits.fill(0);
+ for(const ticket of selected){
+  const ix=candidates.indexOf(ticket),rowHits=hitMatrix[ix];
+  for(let q=0;q<simulationCount;q++)if(rowHits[q]>bestHits[q])bestHits[q]=rowHits[q];
  }
  // Weighted Local Search (SAT-style breakout): identify scenarios where the
  // current portfolio still fails to reach 12+, increase their weights, then
@@ -873,6 +890,7 @@ function makeCoupons(ms){
  const repairIndexes=new Set(repairCandidates.map(x=>x.i));
  for(const x of selected)repairIndexes.add(candidates.indexOf(x));
  const repairList=[...repairIndexes];
+ const totalScenarioWeight=weightedScenarioWeights.reduce((a,v)=>a+v,0)||1;
  for(let slot=1;slot<selected.length;slot++){
   const currentIndex=candidates.indexOf(selected[slot]);
   const baseHits=new Uint8Array(simulationCount);
@@ -882,11 +900,12 @@ function makeCoupons(ms){
   }
   let bestIndex=currentIndex,bestScore=0;
   for(let q=0;q<simulationCount;q++)bestScore+=weightedScenarioWeights[q]*utility(Math.max(baseHits[q],hitMatrix[currentIndex][q]));
+  bestScore=bestScore/totalScenarioWeight-candidatePenalty(candidates[currentIndex]);
   for(const ci of repairList){
-   if(ci===currentIndex||selectedIndexes.has(ci)&&selected[slot]!==candidates[ci])continue;
-   if(selected.includes(candidates[ci]))continue;
+   if(ci===currentIndex||selected.includes(candidates[ci]))continue;
    const rowHits=hitMatrix[ci];let score=0;
    for(let q=0;q<simulationCount;q++)score+=weightedScenarioWeights[q]*utility(Math.max(baseHits[q],rowHits[q]));
+   score=score/totalScenarioWeight-candidatePenalty(candidates[ci]);
    if(score>bestScore+1e-8){bestScore=score;bestIndex=ci;}
   }
   if(bestIndex!==currentIndex){selected[slot]=candidates[bestIndex];weightedLocalSearchSwaps++;}
@@ -908,12 +927,18 @@ function makeCoupons(ms){
  for(let i=0;i<selected.length;i++)for(let j=i+1;j<selected.length;j++){let d=0;for(let k=0;k<15;k++)if(selected[i].c[k]!==selected[j].c[k])d++;minPairDistance=Math.min(minPairDistance,d);pairTotal+=d;pairCount++;}
  const avgPairDistance=pairCount?pairTotal/pairCount:0;
  const avgBaseDeviation=selected.reduce((a,c)=>a+c.deviations,0)/selected.length;
+ // Quantify the real-world exposure created by the two-outcome restriction.
+ // Monte Carlo above intentionally retains all three real outcomes.
+ const excludedProbabilities=pool.map(m=>m.allowed.reduce((sum,o)=>sum,0)===3?0:
+  m.portfolioProbs.reduce((sum,p,i)=>sum+(m.allowed.includes(OUT[i])?0:p/100),0));
+ const excludedOutcomeExpected=excludedProbabilities.reduce((a,v)=>a+v,0);
+ const excludedOutcomeAtLeastOne=100*(1-excludedProbabilities.reduce((a,v)=>a*(1-v),1));
  const allocationSummary={single:pool.filter(m=>m.allowed.length===1).length,double:pool.filter(m=>m.allowed.length===2).length,triple:pool.filter(m=>m.allowed.length===3).length,evidenceMatches,sameTop};
  // Automatic default remains 15 doubles; explicit manual overrides may create singles or triples.
  const manualOverrides=pool.filter(m=>m.manual&&m.manual!=='auto').length;
  const preferenceCount=pool.filter(m=>m.preference&&m.preference!=='none').length;
  const overrideImpact=pool.reduce((sum,m)=>sum+m.portfolioProbs.reduce((a,v,i)=>a+Math.abs(v-m.blended[i]),0),0)/2;
- return {pool,coupons:selected.map(x=>x.c),candidateCount:candidates.length,coverage,exact15,simulationCount,preferenceCount,overrideImpact,allocationSummary,manualOverrides,anchorCoupon,anchorDrawCount,anchorExpectedHits,preferredDeviation,deviationHistogram,minPairDistance,avgPairDistance,avgBaseDeviation,gf3Benchmark,localSearchSwaps,weightedLocalSearchSwaps,weightedScenarioCount};
+ return {pool,coupons:selected.map(x=>x.c),candidateCount:candidates.length,coverage,exact15,simulationCount,preferenceCount,overrideImpact,allocationSummary,manualOverrides,anchorCoupon,anchorDrawCount,anchorExpectedHits,preferredDeviation,deviationHistogram,minPairDistance,avgPairDistance,avgBaseDeviation,excludedOutcomeExpected,excludedOutcomeAtLeastOne,gf3Benchmark,localSearchSwaps,weightedLocalSearchSwaps,weightedScenarioCount};
 }
 let couponFormat='bb';
 const formatStakes={bb:30,fonbet:50};
@@ -976,8 +1001,8 @@ function render(ms,result){
  $('legacyAnalysisTable').style.display='none';
  const manualCount=ms.filter(m=>m.manual&&m.manual!=='auto').length;
  $('summaryTag').textContent=manualCount?`Анализ • ручных выборов: ${manualCount}`:'Анализ завершён';
- $('couponInfo').textContent=`${cps.length} шт. • База: ${result.anchorExpectedHits.toFixed(1)}/15 • Отклонения: ${result.avgBaseDeviation.toFixed(1)} • Hmin: ${result.minPairDistance} • ≥10: ${result.coverage[10].toFixed(1)}% • ≥11: ${result.coverage[11].toFixed(1)}% • ≥12: ${result.coverage[12].toFixed(1)}% • ≥13: ${result.coverage[13].toFixed(1)}% • ≥14: ${result.coverage[14].toFixed(1)}% • 15: ${result.coverage[15].toFixed(1)}% • Local swaps: ${result.localSearchSwaps} • Weighted swaps: ${result.weightedLocalSearchSwaps} • GF(3) LB r4/r5: ${result.gf3Benchmark.find(x=>x.radius===4).lowerBound}/${result.gf3Benchmark.find(x=>x.radius===5).lowerBound}`;
- $('couponInfo').title=`15/15 PRIORITY + WEIGHTED MAX-COVERAGE + SAT-STYLE BREAKOUT LOCAL SEARCH. Режим по умолчанию — 15 двойников; ручные overrides разрешают 1/Х/2, 1Х/12/Х2 и 1Х2. Главный купон сохранён (${result.anchorDrawCount} ничьих). Ожидаемая точность базового ряда: ${result.anchorExpectedHits.toFixed(2)}/15; ориентир отклонений: ${result.preferredDeviation}. Жёсткого минимума Хэмминга нет; минимальная фактическая дистанция между выбранными купонами: ${result.minPairDistance}. Среднее число отклонений от базы: ${result.avgBaseDeviation.toFixed(2)}; средняя попарная дистанция: ${result.avgPairDistance.toFixed(2)}. Распределение отклонений: 0=${result.deviationHistogram[0]}, 1=${result.deviationHistogram[1]}, 2=${result.deviationHistogram[2]}, 3=${result.deviationHistogram[3]}, 4=${result.deviationHistogram[4]}, 5+=${result.deviationHistogram['5+']}. Кандидатов: ${result.candidateCount}; сценариев: ${result.simulationCount}. Weighted Local Search: ${result.weightedLocalSearchSwaps} замен; исходно слабых сценариев (<12): ${result.weightedScenarioCount}. Структура: ${result.allocationSummary.double} двойников, ${result.allocationSummary.single} ординаров, ${result.allocationSummary.triple} тройников; ручных изменений: ${result.manualOverrides}. Независимые данные: ${result.allocationSummary.evidenceMatches}/15. Вероятности предполагают независимость матчей; это оценка, не гарантия.`;
+ $('couponInfo').textContent=`${cps.length} шт. • База: ${result.anchorExpectedHits.toFixed(1)}/15 • Отклонения: ${result.avgBaseDeviation.toFixed(1)} • Hmin: ${result.minPairDistance} • ≥10: ${result.coverage[10].toFixed(1)}% • ≥11: ${result.coverage[11].toFixed(1)}% • ≥12: ${result.coverage[12].toFixed(1)}% • ≥13: ${result.coverage[13].toFixed(1)}% • ≥14: ${result.coverage[14].toFixed(1)}% • 15: ${result.coverage[15].toFixed(1)}% • Local swaps: ${result.localSearchSwaps} • Weighted swaps: ${result.weightedLocalSearchSwaps} • Риск исключённых исходов: ${result.excludedOutcomeAtLeastOne.toFixed(1)}% хотя бы в одном матче • GF(3) LB r4/r5: ${result.gf3Benchmark.find(x=>x.radius===4).lowerBound}/${result.gf3Benchmark.find(x=>x.radius===5).lowerBound}`;
+ $('couponInfo').title=`15/15 PRIORITY + WEIGHTED MAX-COVERAGE + SAT-STYLE BREAKOUT LOCAL SEARCH. Режим по умолчанию — 15 двойников; ручные overrides разрешают 1/Х/2, 1Х/12/Х2 и 1Х2. Главный купон сохранён (${result.anchorDrawCount} ничьих). Ожидаемая точность базового ряда: ${result.anchorExpectedHits.toFixed(2)}/15; ориентир отклонений: ${result.preferredDeviation}. Жёсткого минимума Хэмминга нет; минимальная фактическая дистанция между выбранными купонами: ${result.minPairDistance}. Среднее число отклонений от базы: ${result.avgBaseDeviation.toFixed(2)}; средняя попарная дистанция: ${result.avgPairDistance.toFixed(2)}. Распределение отклонений: 0=${result.deviationHistogram[0]}, 1=${result.deviationHistogram[1]}, 2=${result.deviationHistogram[2]}, 3=${result.deviationHistogram[3]}, 4=${result.deviationHistogram[4]}, 5+=${result.deviationHistogram['5+']}. Кандидатов: ${result.candidateCount}; сценариев: ${result.simulationCount}. Weighted Local Search: ${result.weightedLocalSearchSwaps} замен; исходно слабых сценариев (<12): ${result.weightedScenarioCount}. Структура: ${result.allocationSummary.double} двойников, ${result.allocationSummary.single} ординаров, ${result.allocationSummary.triple} тройников; ручных изменений: ${result.manualOverrides}. Независимые данные: ${result.allocationSummary.evidenceMatches}/15. Вероятность хотя бы одного исключённого двойником исхода в 15 матчах: ${result.excludedOutcomeAtLeastOne.toFixed(1)}%; ожидаемое число таких исходов: ${result.excludedOutcomeExpected.toFixed(2)}. Вероятности предполагают независимость матчей; это оценка, не гарантия.`;
  refreshCouponOutput();
  $('results').classList.remove('hidden');$('couponCard').classList.remove('hidden');
  // ===== Рекомендация диапазона ничьих =====
@@ -1084,13 +1109,13 @@ function saveBlob(content,type,filename){
  const a=document.createElement('a');a.href=url;a.download=filename;a.click();
  setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
-$('download').onclick=()=>saveBlob($('out').value,'text/plain;charset=utf-8',`totopro_5.2_${couponFormat}.txt`);
+$('download').onclick=()=>saveBlob($('out').value,'text/plain;charset=utf-8',`totopro_5.7_${couponFormat}.txt`);
 $('downloadCSV').onclick=()=>{
  // BaltBet CSV: one complete coupon per line, no table headers or extra columns.
  // Format: stake;match1;match2;...;match15
  const stake=stakeValue();
  const csv=coupons.map((c,i)=>[String(couponFormat==='bb'&&i===0?40:stake),...c].join(';')).join('\n');
- saveBlob(csv,'text/csv;charset=utf-8',`totopro_5.2_baltbet.csv`);
+ saveBlob(csv,'text/csv;charset=utf-8',`totopro_5.7_baltbet.csv`);
 };
 function switchFormat(next){
  formatStakes[couponFormat]=stakeValue();
