@@ -1,13 +1,284 @@
 {
-  "date": "2026-12-18",
+  "date": "2026-12-19",
   "timezone": "Europe/Paris",
-  "generated_at": "2026-12-18T03:40:37.499743+00:00",
-  "generated_at_turkey": "2026-12-18T06:40:37.499761+03:00",
+  "generated_at": "2026-12-19T03:35:08.130368+00:00",
+  "generated_at_turkey": "2026-12-19T06:35:08.130386+03:00",
   "source": "ForeSportia",
-  "data_version": "1394ea5aafbefbf486458c9ecae7b317763a25cfcebe6520cf03b6f0de5ce7db",
-  "api_matches_received": 0,
-  "count": 0,
+  "data_version": "42582633c7164be87665ba62ba8891f123b7bfa0483b928cbb13b9cde1bb4a06",
+  "api_matches_received": 5,
+  "count": 5,
   "skipped": 0,
-  "diagnostic": "API returned an empty matches array",
-  "matches": []
+  "diagnostic": "OK: matches received",
+  "matches": [
+    {
+      "home": "FC Brentford",
+      "away": "Newcastle United",
+      "source": "ForeSportia",
+      "source_match_id": "fsm:v1:6c34e3cc990c0f6b54c270f48b23d43687bb81b8f3edad1af1f0fff583585a74",
+      "kickoff": "2026-12-19T12:30:00Z",
+      "competition": "Premier League",
+      "league": {
+        "id": null,
+        "code": "PREMIER_LEAGUE",
+        "name": "Premier League",
+        "country": "England"
+      },
+      "ext_probs": [
+        40.9941,
+        27.8828,
+        31.1231
+      ],
+      "entropy": 1.56524,
+      "probability_uncertainty": null,
+      "confidence": {
+        "score": 0.430652
+      },
+      "context": {
+        "friendly": false,
+        "neutral_venue": false,
+        "knockout": false,
+        "group_stage": false,
+        "first_leg": false,
+        "second_leg": false,
+        "final": false,
+        "stage": null
+      },
+      "ranking": null,
+      "status": "scheduled",
+      "availability": {
+        "context.stage": "starter_required",
+        "likely_scores": "starter_required"
+      },
+      "markets": {
+        "btts": 0.5626,
+        "over_2_5": 0.5345,
+        "under_2_5": 0.4655,
+        "dnb_home": 0.5684,
+        "dnb_away": 0.4316,
+        "double_chance_1x": 0.6888,
+        "double_chance_x2": 0.5901,
+        "double_chance_12": 0.7212
+      },
+      "pick": {
+        "outcome": "home",
+        "probability": 0.4099
+      }
+    },
+    {
+      "home": "Leeds United",
+      "away": "FC Fulham",
+      "source": "ForeSportia",
+      "source_match_id": "fsm:v1:796c9fa392422895beb11a7058c5244d9c2234db28dc3e00a73ec07ce806a019",
+      "kickoff": "2026-12-19T15:00:00Z",
+      "competition": "Premier League",
+      "league": {
+        "id": null,
+        "code": "PREMIER_LEAGUE",
+        "name": "Premier League",
+        "country": "England"
+      },
+      "ext_probs": [
+        39.73,
+        31.45,
+        28.82
+      ],
+      "entropy": 1.57122,
+      "probability_uncertainty": null,
+      "confidence": {
+        "score": 0.443264
+      },
+      "context": {
+        "friendly": false,
+        "neutral_venue": false,
+        "knockout": false,
+        "group_stage": false,
+        "first_leg": false,
+        "second_leg": false,
+        "final": false,
+        "stage": null
+      },
+      "ranking": null,
+      "status": "scheduled",
+      "availability": {
+        "context.stage": "starter_required",
+        "likely_scores": "starter_required"
+      },
+      "markets": {
+        "btts": 0.5153,
+        "over_2_5": 0.4767,
+        "under_2_5": 0.5233,
+        "dnb_home": 0.5795,
+        "dnb_away": 0.4205,
+        "double_chance_1x": 0.7118,
+        "double_chance_x2": 0.6027,
+        "double_chance_12": 0.6855
+      },
+      "pick": {
+        "outcome": "home",
+        "probability": 0.3973
+      }
+    },
+    {
+      "home": "Manchester City",
+      "away": "Hull City",
+      "source": "ForeSportia",
+      "source_match_id": "fsm:v1:937b355311af984177db6f57ba9e194b57e867d763912ee6511204c7edcc5271",
+      "kickoff": "2026-12-19T15:00:00Z",
+      "competition": "Premier League",
+      "league": {
+        "id": null,
+        "code": "PREMIER_LEAGUE",
+        "name": "Premier League",
+        "country": "England"
+      },
+      "ext_probs": [
+        52.5,
+        27.53,
+        19.97
+      ],
+      "entropy": 1.46448,
+      "probability_uncertainty": null,
+      "confidence": {
+        "score": 0.608379
+      },
+      "context": {
+        "friendly": false,
+        "neutral_venue": false,
+        "knockout": false,
+        "group_stage": false,
+        "first_leg": false,
+        "second_leg": false,
+        "final": false,
+        "stage": null
+      },
+      "ranking": null,
+      "status": "scheduled",
+      "availability": {
+        "context.stage": "starter_required",
+        "likely_scores": "starter_required"
+      },
+      "markets": {
+        "btts": 0.5297,
+        "over_2_5": 0.56,
+        "under_2_5": 0.44,
+        "dnb_home": 0.7245,
+        "dnb_away": 0.2755,
+        "double_chance_1x": 0.8003,
+        "double_chance_x2": 0.475,
+        "double_chance_12": 0.7247
+      },
+      "pick": {
+        "outcome": "home",
+        "probability": 0.525
+      }
+    },
+    {
+      "home": "AFC Bournemouth",
+      "away": "Coventry City",
+      "source": "ForeSportia",
+      "source_match_id": "fsm:v1:abf5405eda3675a86097c58d9ffc08f68ff67812d389696e968a07ccbfdc692f",
+      "kickoff": "2026-12-19T15:00:00Z",
+      "competition": "Premier League",
+      "league": {
+        "id": null,
+        "code": "PREMIER_LEAGUE",
+        "name": "Premier League",
+        "country": "England"
+      },
+      "ext_probs": [
+        57.17,
+        25.01,
+        17.82
+      ],
+      "entropy": 1.40467,
+      "probability_uncertainty": null,
+      "confidence": {
+        "score": 0.651496
+      },
+      "context": {
+        "friendly": false,
+        "neutral_venue": false,
+        "knockout": false,
+        "group_stage": false,
+        "first_leg": false,
+        "second_leg": false,
+        "final": false,
+        "stage": null
+      },
+      "ranking": null,
+      "status": "scheduled",
+      "availability": {
+        "context.stage": "starter_required",
+        "likely_scores": "starter_required"
+      },
+      "markets": {
+        "btts": 0.488,
+        "over_2_5": 0.526,
+        "under_2_5": 0.474,
+        "dnb_home": 0.7624,
+        "dnb_away": 0.2376,
+        "double_chance_1x": 0.8218,
+        "double_chance_x2": 0.4283,
+        "double_chance_12": 0.7499
+      },
+      "pick": {
+        "outcome": "home",
+        "probability": 0.5717
+      }
+    },
+    {
+      "home": "FC Liverpool",
+      "away": "Tottenham Hotspur",
+      "source": "ForeSportia",
+      "source_match_id": "fsm:v1:480d8b6723fa5c0b79b3bc3490eaf492b57f67a7a7a424229431bc52a10d6bdd",
+      "kickoff": "2026-12-19T17:30:00Z",
+      "competition": "Premier League",
+      "league": {
+        "id": null,
+        "code": "PREMIER_LEAGUE",
+        "name": "Premier League",
+        "country": "England"
+      },
+      "ext_probs": [
+        54.4,
+        25.84,
+        19.76
+      ],
+      "entropy": 1.44454,
+      "probability_uncertainty": null,
+      "confidence": {
+        "score": 0.618924
+      },
+      "context": {
+        "friendly": false,
+        "neutral_venue": false,
+        "knockout": false,
+        "group_stage": false,
+        "first_leg": false,
+        "second_leg": false,
+        "final": false,
+        "stage": null
+      },
+      "ranking": null,
+      "status": "scheduled",
+      "availability": {
+        "context.stage": "starter_required",
+        "likely_scores": "starter_required"
+      },
+      "markets": {
+        "btts": 0.4694,
+        "over_2_5": 0.4786,
+        "under_2_5": 0.5214,
+        "dnb_home": 0.7335,
+        "dnb_away": 0.2665,
+        "double_chance_1x": 0.8024,
+        "double_chance_x2": 0.456,
+        "double_chance_12": 0.7416
+      },
+      "pick": {
+        "outcome": "home",
+        "probability": 0.544
+      }
+    }
+  ]
 }
