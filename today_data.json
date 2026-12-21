@@ -1,21 +1,21 @@
 {
-  "date": "2026-12-20",
+  "date": "2026-12-21",
   "timezone": "Europe/Paris",
-  "generated_at": "2026-12-20T03:35:17.876794+00:00",
-  "generated_at_turkey": "2026-12-20T06:35:17.876810+03:00",
+  "generated_at": "2026-12-21T03:50:32.515957+00:00",
+  "generated_at_turkey": "2026-12-21T06:50:32.515972+03:00",
   "source": "ForeSportia",
-  "data_version": "03ee8442c3ea164b5427667ff60ed006bd1aaa968220bdd284c67e106e904c05",
-  "api_matches_received": 4,
-  "count": 4,
+  "data_version": "5d62692e1bcf6beec8b679b6e688cda1332de126487799219409a734c998748f",
+  "api_matches_received": 1,
+  "count": 1,
   "skipped": 0,
   "diagnostic": "OK: matches received",
   "matches": [
     {
-      "home": "Brighton & Hove Albion",
-      "away": "Ipswich Town",
+      "home": "Chelsea FC",
+      "away": "Aston Villa",
       "source": "ForeSportia",
-      "source_match_id": "fsm:v1:0754c4ad6e5ab02984790cdad4d3f27fbe4d5166dfa1afae85b870dc454cc1ab",
-      "kickoff": "2026-12-20T14:00:00Z",
+      "source_match_id": "fsm:v1:d365818999808da86279cfd235b0e84d8c9a71efa31713a9c94aea17c0ae3982",
+      "kickoff": "2026-12-21T20:00:00Z",
       "competition": "Premier League",
       "league": {
         "id": null,
@@ -24,14 +24,14 @@
         "country": "England"
       },
       "ext_probs": [
-        68.93,
-        20.7,
-        10.37
+        39.87,
+        27.61,
+        32.52
       ],
-      "entropy": 1.17943,
+      "entropy": 1.56859,
       "probability_uncertainty": null,
       "confidence": {
-        "score": 0.81298
+        "score": 0.374306
       },
       "context": {
         "friendly": false,
@@ -50,180 +50,18 @@
         "likely_scores": "starter_required"
       },
       "markets": {
-        "btts": 0.4218,
-        "over_2_5": 0.5639,
-        "under_2_5": 0.4361,
-        "dnb_home": 0.8692,
-        "dnb_away": 0.1308,
-        "double_chance_1x": 0.8963,
-        "double_chance_x2": 0.3107,
-        "double_chance_12": 0.793
+        "btts": 0.5913,
+        "over_2_5": 0.5937,
+        "under_2_5": 0.4063,
+        "dnb_home": 0.5507,
+        "dnb_away": 0.4493,
+        "double_chance_1x": 0.6748,
+        "double_chance_x2": 0.6013,
+        "double_chance_12": 0.7239
       },
       "pick": {
         "outcome": "home",
-        "probability": 0.6893
-      }
-    },
-    {
-      "home": "Nottingham Forest",
-      "away": "FC Everton",
-      "source": "ForeSportia",
-      "source_match_id": "fsm:v1:2221cff0f871b87945b2f7e0b03704f6ae8610812a3da7de7dd9a161e41527f3",
-      "kickoff": "2026-12-20T14:00:00Z",
-      "competition": "Premier League",
-      "league": {
-        "id": null,
-        "code": "PREMIER_LEAGUE",
-        "name": "Premier League",
-        "country": "England"
-      },
-      "ext_probs": [
-        41.1,
-        32.66,
-        26.24
-      ],
-      "entropy": 1.56096,
-      "probability_uncertainty": null,
-      "confidence": {
-        "score": 0.419272
-      },
-      "context": {
-        "friendly": false,
-        "neutral_venue": false,
-        "knockout": false,
-        "group_stage": false,
-        "first_leg": false,
-        "second_leg": false,
-        "final": false,
-        "stage": null
-      },
-      "ranking": null,
-      "status": "scheduled",
-      "availability": {
-        "context.stage": "starter_required",
-        "likely_scores": "starter_required"
-      },
-      "markets": {
-        "btts": 0.5317,
-        "over_2_5": 0.5073,
-        "under_2_5": 0.4927,
-        "dnb_home": 0.6103,
-        "dnb_away": 0.3897,
-        "double_chance_1x": 0.7376,
-        "double_chance_x2": 0.589,
-        "double_chance_12": 0.6734
-      },
-      "pick": {
-        "outcome": "home",
-        "probability": 0.411
-      }
-    },
-    {
-      "home": "AFC Sunderland",
-      "away": "Crystal Palace",
-      "source": "ForeSportia",
-      "source_match_id": "fsm:v1:50db2729238280372429d41f9c3ac0bad56e5c10b2052395035d1fedcb7acf1d",
-      "kickoff": "2026-12-20T14:00:00Z",
-      "competition": "Premier League",
-      "league": {
-        "id": null,
-        "code": "PREMIER_LEAGUE",
-        "name": "Premier League",
-        "country": "England"
-      },
-      "ext_probs": [
-        36.2236,
-        32.9433,
-        30.8331
-      ],
-      "entropy": 1.58178,
-      "probability_uncertainty": null,
-      "confidence": {
-        "score": 0.389889
-      },
-      "context": {
-        "friendly": false,
-        "neutral_venue": false,
-        "knockout": false,
-        "group_stage": false,
-        "first_leg": false,
-        "second_leg": false,
-        "final": false,
-        "stage": null
-      },
-      "ranking": null,
-      "status": "scheduled",
-      "availability": {
-        "context.stage": "starter_required",
-        "likely_scores": "starter_required"
-      },
-      "markets": {
-        "btts": 0.5688,
-        "over_2_5": 0.5378,
-        "under_2_5": 0.4622,
-        "dnb_home": 0.5402,
-        "dnb_away": 0.4598,
-        "double_chance_1x": 0.6917,
-        "double_chance_x2": 0.6378,
-        "double_chance_12": 0.6706
-      },
-      "pick": {
-        "outcome": "home",
-        "probability": 0.3622
-      }
-    },
-    {
-      "home": "Arsenal FC",
-      "away": "Manchester United",
-      "source": "ForeSportia",
-      "source_match_id": "fsm:v1:88b6c2e80d4ba0fbb00c2fe01ea5df06cc3d0ccd768749093f0e348a14c14285",
-      "kickoff": "2026-12-20T16:30:00Z",
-      "competition": "Premier League",
-      "league": {
-        "id": null,
-        "code": "PREMIER_LEAGUE",
-        "name": "Premier League",
-        "country": "England"
-      },
-      "ext_probs": [
-        62.9763,
-        24.1524,
-        12.8713
-      ],
-      "entropy": 1.2959,
-      "probability_uncertainty": null,
-      "confidence": {
-        "score": 0.757592
-      },
-      "context": {
-        "friendly": false,
-        "neutral_venue": false,
-        "knockout": false,
-        "group_stage": false,
-        "first_leg": false,
-        "second_leg": false,
-        "final": false,
-        "stage": null
-      },
-      "ranking": null,
-      "status": "scheduled",
-      "availability": {
-        "context.stage": "starter_required",
-        "likely_scores": "starter_required"
-      },
-      "markets": {
-        "btts": 0.4319,
-        "over_2_5": 0.5265,
-        "under_2_5": 0.4735,
-        "dnb_home": 0.8303,
-        "dnb_away": 0.1697,
-        "double_chance_1x": 0.8713,
-        "double_chance_x2": 0.3703,
-        "double_chance_12": 0.7585
-      },
-      "pick": {
-        "outcome": "home",
-        "probability": 0.6297
+        "probability": 0.3987
       }
     }
   ]
