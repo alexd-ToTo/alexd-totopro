@@ -293,7 +293,7 @@ Napoli,1818,,clubelo.com homepage,False
 Atalanta,1798,,clubelo.com homepage,False
 Bologna,1779,,clubelo.com homepage,False
 Frosinone,1708,,clubelo.com homepage,False
-Fiorentina,1699,,clubelo.com homepage,False
+Fiorentina,1698,,clubelo.com homepage,False
 Torino,1692,,clubelo.com homepage,False
 Genoa,1672,,clubelo.com homepage,False
 Monza,1671,,clubelo.com homepage,False
@@ -396,7 +396,7 @@ São Paulo,1714,,clubelo.com homepage,False
 Ath Paranaense,1707,,clubelo.com homepage,False
 Bragantino,1698,,clubelo.com homepage,False
 Grêmio,1696,,clubelo.com homepage,False
-Atlético Mineiro,1693,,clubelo.com homepage,False
+Atlético Mineiro,1694,,clubelo.com homepage,False
 Botafogo,1688,,clubelo.com homepage,False
 Internacional,1681,,clubelo.com homepage,False
 Coritiba,1659,,clubelo.com homepage,False
@@ -424,7 +424,7 @@ AMÉAmérica Mineiro,1539,,clubelo.com homepage,False
 Londrina,1513,,clubelo.com homepage,False
 Ponte Preta,1434,,clubelo.com homepage,False
 Ferroviária SP,1559,,clubelo.com homepage,False
-Figueirense,1550,,clubelo.com homepage,False
+Figueirense,1551,,clubelo.com homepage,False
 Maringá PR,1547,,clubelo.com homepage,False
 Santa Cruz,1547,,clubelo.com homepage,False
 Guarani,1546,,clubelo.com homepage,False
@@ -725,7 +725,7 @@ Dynamo České Bud,1237,,clubelo.com homepage,False
 Al Hilal,1749,,clubelo.com homepage,False
 Al Nassr,1706,,clubelo.com homepage,False
 Al Qadsiah,1658,,clubelo.com homepage,False
-Al Ahli SFC,1654,,clubelo.com homepage,False
+Al Ahli SFC,1653,,clubelo.com homepage,False
 Al Ittihad,1565,,clubelo.com homepage,False
 Al Shabab,1472,,clubelo.com homepage,False
 Al Ettifaq,1463,,clubelo.com homepage,False
@@ -760,7 +760,7 @@ Panserraikos,1327,,clubelo.com homepage,False
 Cruz Azul,1732,,clubelo.com homepage,False
 Toluca,1703,,clubelo.com homepage,False
 AMÉAmérica,1691,,clubelo.com homepage,False
-Guadalajara,1677,,clubelo.com homepage,False
+Guadalajara,1678,,clubelo.com homepage,False
 Monterrey,1661,,clubelo.com homepage,False
 Pachuca,1660,,clubelo.com homepage,False
 UANL,1655,,clubelo.com homepage,False
@@ -827,29 +827,6 @@ Danubio,1490,,clubelo.com homepage,False
 Progreso,1459,,clubelo.com homepage,False
 Plaza Colonia,1478,,clubelo.com homepage,False
 Miramar Misiones,1436,,clubelo.com homepage,False
-Sanfrecce Hirosh,1698,,clubelo.com homepage,False
-Kashima Antlers,1697,,clubelo.com homepage,False
-Machida Zelvia,1693,,clubelo.com homepage,False
-Vissel Kobe,1679,,clubelo.com homepage,False
-FC Tokyo,1668,,clubelo.com homepage,False
-Kashiwa Reysol,1645,,clubelo.com homepage,False
-Yokohama Marinos,1625,,clubelo.com homepage,False
-Kawasaki Frontal,1615,,clubelo.com homepage,False
-Gamba Osaka,1586,,clubelo.com homepage,False
-Urawa Reds,1579,,clubelo.com homepage,False
-Kyoto Purple San,1564,,clubelo.com homepage,False
-Nagoya Grampus,1558,,clubelo.com homepage,False
-Fagiano Okayama,1556,,clubelo.com homepage,False
-Cerezo Osaka,1551,,clubelo.com homepage,False
-Shimizu S-Pulse,1527,,clubelo.com homepage,False
-V-VV-Varen Nagasaki,1517,,clubelo.com homepage,False
-JEF United Ichih,1513,,clubelo.com homepage,False
-Tokyo Verdy,1509,,clubelo.com homepage,False
-Mito HollyHock,1507,,clubelo.com homepage,False
-Avispa Fukuoka,1476,,clubelo.com homepage,False
-Shonan Bellmare,1495,,clubelo.com homepage,False
-Yokohama FC,1492,,clubelo.com homepage,False
-Albirex Niigata,1457,,clubelo.com homepage,False
 Colo-Colo,1697,,clubelo.com homepage,False
 Uni de Chile,1692,,clubelo.com homepage,False
 Uni Católica,1650,,clubelo.com homepage,False
@@ -867,6 +844,29 @@ Cobresal,1501,,clubelo.com homepage,False
 Uni de Concepció,1435,,clubelo.com homepage,False
 Iquique,1491,,clubelo.com homepage,False
 Unión Española,1460,,clubelo.com homepage,False
+Kashima Antlers,1697,,clubelo.com homepage,False
+Sanfrecce Hirosh,1691,,clubelo.com homepage,False
+Machida Zelvia,1682,,clubelo.com homepage,False
+Vissel Kobe,1679,,clubelo.com homepage,False
+FC Tokyo,1668,,clubelo.com homepage,False
+Kashiwa Reysol,1656,,clubelo.com homepage,False
+Yokohama Marinos,1625,,clubelo.com homepage,False
+Kawasaki Frontal,1616,,clubelo.com homepage,False
+Gamba Osaka,1594,,clubelo.com homepage,False
+Urawa Reds,1579,,clubelo.com homepage,False
+Kyoto Purple San,1564,,clubelo.com homepage,False
+Nagoya Grampus,1558,,clubelo.com homepage,False
+Fagiano Okayama,1557,,clubelo.com homepage,False
+Cerezo Osaka,1551,,clubelo.com homepage,False
+Shimizu S-Pulse,1527,,clubelo.com homepage,False
+V-VV-Varen Nagasaki,1517,,clubelo.com homepage,False
+JEF United Ichih,1513,,clubelo.com homepage,False
+Tokyo Verdy,1509,,clubelo.com homepage,False
+Mito HollyHock,1507,,clubelo.com homepage,False
+Avispa Fukuoka,1476,,clubelo.com homepage,False
+Shonan Bellmare,1495,,clubelo.com homepage,False
+Yokohama FC,1492,,clubelo.com homepage,False
+Albirex Niigata,1457,,clubelo.com homepage,False
 Club Olimpia,1692,,clubelo.com homepage,False
 Cerro Porteño,1644,,clubelo.com homepage,False
 Club Nacional,1632,,clubelo.com homepage,False
@@ -909,7 +909,7 @@ Atlanta United,1505,,clubelo.com homepage,False
 DC United,1473,,clubelo.com homepage,False
 Montréal,1469,,clubelo.com homepage,False
 Sporting KC,1450,,clubelo.com homepage,False
-Louisville City,1494,,clubelo.com homepage,False
+Louisville City,1495,,clubelo.com homepage,False
 Sacramento,1469,,clubelo.com homepage,False
 Charleston,1465,,clubelo.com homepage,False
 Tampa Bay,1443,,clubelo.com homepage,False
@@ -1236,7 +1236,7 @@ Dunav Ruse,1288,,clubelo.com homepage,False
 Spartak Varna,1266,,clubelo.com homepage,False
 Septemvri Sofia,1233,,clubelo.com homepage,False
 FAR,1575,,clubelo.com homepage,False
-Berkane,1566,,clubelo.com homepage,False
+Berkane,1565,,clubelo.com homepage,False
 Raja,1544,,clubelo.com homepage,False
 FÈSFès,1516,,clubelo.com homepage,False
 Wydad,1461,,clubelo.com homepage,False
@@ -1351,7 +1351,7 @@ Yunnan Yukun,1426,,clubelo.com homepage,False
 Chongqing Tongli,1401,,clubelo.com homepage,False
 Qingdao West Coa,1401,,clubelo.com homepage,False
 Henan Songshan L,1391,,clubelo.com homepage,False
-Liaoning Shenyan,1349,,clubelo.com homepage,False
+Liaoning Shenyan,1348,,clubelo.com homepage,False
 Wuhan Three Town,1342,,clubelo.com homepage,False
 Shenzhen Peng Ci,1337,,clubelo.com homepage,False
 Qingdao Yizhong,1274,,clubelo.com homepage,False
@@ -1524,7 +1524,7 @@ Pontedera,1292,,clubelo.com homepage,False
 Morecambe,1292,,clubelo.com homepage,False
 Sokol Saratov,1285,,clubelo.com homepage,False
 Charlotte Ind,1284,,clubelo.com homepage,False
-Meizhou Hakka,1282,,clubelo.com homepage,False
+Meizhou Hakka,1281,,clubelo.com homepage,False
 Kahraba,1281,,clubelo.com homepage,False
 Ross County,1278,,clubelo.com homepage,False
 FK Krumovgrad,1275,,clubelo.com homepage,False
@@ -1607,7 +1607,7 @@ Arsenal de Saran,1504,,clubelo.com homepage,False
 Jorge Wilsterman,1377,,clubelo.com homepage,False
 Auckland FC,1508,,clubelo.com homepage,False
 Melbourne City F,1491,,clubelo.com homepage,False
-Sydney FC,1471,,clubelo.com homepage,False
+Sydney FC,1472,,clubelo.com homepage,False
 Melbourne Victor,1469,,clubelo.com homepage,False
 Wellington Phoen,1423,,clubelo.com homepage,False
 Western Sydney W,1412,,clubelo.com homepage,False
