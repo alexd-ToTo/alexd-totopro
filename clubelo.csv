@@ -446,7 +446,7 @@ Newell's Old Boy,1630,,clubelo.com homepage,False
 Atlético Junior,1623,,clubelo.com homepage,False
 Ceará,1619,,clubelo.com homepage,False
 Sport,1619,,clubelo.com homepage,False
-Guaraní,1615,,clubelo.com homepage,False
+Guaraní,1616,,clubelo.com homepage,False
 Libertad de Loja,1610,,clubelo.com homepage,False
 Libertad,1607,,clubelo.com homepage,False
 Cuiabá,1606,,clubelo.com homepage,False
@@ -807,7 +807,7 @@ Al Hilal,1745,,clubelo.com homepage,False
 Al Nassr,1698,,clubelo.com homepage,False
 Al Qadsiah,1660,,clubelo.com homepage,False
 Al Ahli SFC,1655,,clubelo.com homepage,False
-Al Ittihad,1405,,clubelo.com homepage,True
+Al Ittihad,1404,,clubelo.com homepage,True
 Al Shabab,1473,,clubelo.com homepage,False
 Al Ettifaq,1470,,clubelo.com homepage,False
 Al Draih,1456,,clubelo.com homepage,False
@@ -817,7 +817,7 @@ Al Kholood,1407,,clubelo.com homepage,False
 Al Hazm,1385,,clubelo.com homepage,False
 AL-Al-Faisaly,1384,,clubelo.com homepage,False
 Al Fayha,1379,,clubelo.com homepage,False
-Al Khaleej,1373,,clubelo.com homepage,False
+Al Khaleej,1374,,clubelo.com homepage,False
 Al Fateh,1365,,clubelo.com homepage,False
 Al Riyadh,1334,,clubelo.com homepage,False
 Abha,1305,,clubelo.com homepage,False
@@ -1024,7 +1024,7 @@ Qingdao Yizhong,1270,,clubelo.com homepage,False
 Dinamo Samarqand,1270,,clubelo.com homepage,False
 Schweinfurt,1265,,clubelo.com homepage,False
 Yaracuyanos FC,1245,,clubelo.com homepage,False
-Monterey Bay FC,1262,,clubelo.com homepage,False
+Monterey Bay,1262,,clubelo.com homepage,False
 Magesi FC,1259,,clubelo.com homepage,False
 Pharco FC,1259,,clubelo.com homepage,False
 FK Javor,1258,,clubelo.com homepage,False
@@ -1032,7 +1032,7 @@ Trujillanos FC,1257,,clubelo.com homepage,False
 Primorje,1252,,clubelo.com homepage,False
 F1. FC Tatran Pre,1249,,clubelo.com homepage,False
 Buston,1248,,clubelo.com homepage,False
-United FC,1247,,clubelo.com homepage,False
+United FC,1246,,clubelo.com homepage,False
 Kazincbarcika BS,1239,,clubelo.com homepage,False
 Metaloglobus Buc,1238,,clubelo.com homepage,False
 AS Soliman,1235,,clubelo.com homepage,False
@@ -1044,8 +1044,8 @@ Brooklyn,1208,,clubelo.com homepage,False
 Marumo Gallants,1338,,clubelo.com homepage,False
 Buxoro FK,1195,,clubelo.com homepage,False
 Nakhon Ratchasim,1193,,clubelo.com homepage,False
-Dibba Al Fujaira,1193,,clubelo.com homepage,False
-Surkhon Termez F,1188,,clubelo.com homepage,False
+Dibba Al Fujaira,1192,,clubelo.com homepage,False
+Surkhon Termez F,1189,,clubelo.com homepage,False
 El Hodood,1187,,clubelo.com homepage,False
 FK Dobrudzha,1187,,clubelo.com homepage,False
 SK Poltava,1186,,clubelo.com homepage,False
@@ -1133,47 +1133,22 @@ Shonan Bellmare,1502,,clubelo.com homepage,False
 Albirex Niigata,1464,,clubelo.com homepage,False
 Toluca,1704,,clubelo.com homepage,False
 AMÉAmérica,1691,,clubelo.com homepage,False
-Nashville,1676,,clubelo.com homepage,False
-Inter Miami,1670,,clubelo.com homepage,False
 Monterrey,1662,,clubelo.com homepage,False
 Pachuca,1661,,clubelo.com homepage,False
-Philadelphia,1656,,clubelo.com homepage,False
 UANL,1656,,clubelo.com homepage,False
-Columbus,1639,,clubelo.com homepage,False
-LAFC,1639,,clubelo.com homepage,False
 UNAM,1620,,clubelo.com homepage,False
 Tijuana,1612,,clubelo.com homepage,False
-FC Dallas,1606,,clubelo.com homepage,False
-Seattle Sounders,1602,,clubelo.com homepage,False
-NYC FC,1596,,clubelo.com homepage,False
-Orlando City,1589,,clubelo.com homepage,False
-San Diego FC,1589,,clubelo.com homepage,False
-Minnesota Utd,1587,,clubelo.com homepage,False
-Houston Dynamo,1583,,clubelo.com homepage,False
-Chicago Fire,1579,,clubelo.com homepage,False
 León,1575,,clubelo.com homepage,False
 Atlas,1574,,clubelo.com homepage,False
-Portland Timbers,1570,,clubelo.com homepage,False
-Real Salt Lake,1568,,clubelo.com homepage,False
-LA Galaxy,1557,,clubelo.com homepage,False
 Deportivo Sapris,1553,,clubelo.com homepage,False
-San Jose,1549,,clubelo.com homepage,False
-New York RB,1545,,clubelo.com homepage,False
 LD Alajuelense,1544,,clubelo.com homepage,False
 Querétaro,1544,,clubelo.com homepage,False
 CD Olimpia,1542,,clubelo.com homepage,False
-Colorado Rapids,1535,,clubelo.com homepage,False
 Necaxa,1531,,clubelo.com homepage,False
 Santos Laguna,1519,,clubelo.com homepage,False
-Toronto FC,1518,,clubelo.com homepage,False
-Austin FC,1515,,clubelo.com homepage,False
 JUÁJuárez,1514,,clubelo.com homepage,False
-Atlanta United,1506,,clubelo.com homepage,False
 Mazatlán,1504,,clubelo.com homepage,False
 Puebla,1491,,clubelo.com homepage,False
-DC United,1474,,clubelo.com homepage,False
-Montréal,1470,,clubelo.com homepage,False
-Sporting KC,1450,,clubelo.com homepage,False
 CS Cartaginés,1445,,clubelo.com homepage,False
 Motagua,1434,,clubelo.com homepage,False
 San Miguelito,1557,,clubelo.com homepage,True
@@ -1201,11 +1176,36 @@ Danubio,1491,,clubelo.com homepage,False
 Progreso,1460,,clubelo.com homepage,False
 Plaza Colonia,1479,,clubelo.com homepage,False
 Vancouver,1690,,clubelo.com homepage,False
+Nashville,1676,,clubelo.com homepage,False
+Inter Miami,1670,,clubelo.com homepage,False
+Philadelphia Uni,1656,,clubelo.com homepage,False
+ColumbusCrew,1639,,clubelo.com homepage,False
+LAFC,1639,,clubelo.com homepage,False
 Charlotte,1635,,clubelo.com homepage,False
 Cincinnati,1623,,clubelo.com homepage,False
+FC Dallas,1606,,clubelo.com homepage,False
+Seattle Sounders,1602,,clubelo.com homepage,False
 ST.St. Louis City,1598,,clubelo.com homepage,False
+NYC FC,1596,,clubelo.com homepage,False
+Orlando City,1589,,clubelo.com homepage,False
+San Diego FC,1589,,clubelo.com homepage,False
+Minnesota Utd,1587,,clubelo.com homepage,False
+Houston Dynamo,1583,,clubelo.com homepage,False
+Chicago Fire,1579,,clubelo.com homepage,False
 NE Revolution,1570,,clubelo.com homepage,False
-Sacramento,1470,,clubelo.com homepage,False
+Portland Timbers,1570,,clubelo.com homepage,False
+Real Salt Lake,1568,,clubelo.com homepage,False
+LA Galaxy,1557,,clubelo.com homepage,False
+San Jose,1549,,clubelo.com homepage,False
+New York RB,1545,,clubelo.com homepage,False
+Colorado Rapids,1535,,clubelo.com homepage,False
+Toronto FC,1518,,clubelo.com homepage,False
+Austin FC,1515,,clubelo.com homepage,False
+Atlanta United,1506,,clubelo.com homepage,False
+DC United,1474,,clubelo.com homepage,False
+CF Montréal,1470,,clubelo.com homepage,False
+Sporting KC,1450,,clubelo.com homepage,False
+Sacramento Repub,1470,,clubelo.com homepage,False
 New Mexico Utd,1444,,clubelo.com homepage,False
 Colorado Springs,1417,,clubelo.com homepage,False
 FC Tulsa,1398,,clubelo.com homepage,False
@@ -1463,8 +1463,8 @@ El Gouna,1261,,clubelo.com homepage,False
 Abo Qir Semad,1230,,clubelo.com homepage,False
 Asyut Petrol,1140,,clubelo.com homepage,False
 Al Ain,1587,,clubelo.com homepage,False
-Shabab Al Ahli C,1560,,clubelo.com homepage,False
-Al Wasl,1519,,clubelo.com homepage,False
+Shabab Al Ahli C,1559,,clubelo.com homepage,False
+Al Wasl,1521,,clubelo.com homepage,False
 Al Jazira Club,1461,,clubelo.com homepage,False
 Al Wahda,1445,,clubelo.com homepage,False
 Sharjah,1410,,clubelo.com homepage,False
@@ -1473,7 +1473,7 @@ Ajman Club,1337,,clubelo.com homepage,False
 Ittihad Kalba,1291,,clubelo.com homepage,False
 Khor Fakkan Club,1270,,clubelo.com homepage,False
 Baniyas SC,1263,,clubelo.com homepage,False
-AL-Al-Dhafra,1232,,clubelo.com homepage,False
+AL-Al-Dhafra,1228,,clubelo.com homepage,False
 Hatta,1023,,clubelo.com homepage,False
 Dubai United,584,,clubelo.com homepage,True
 FAR,1577,,clubelo.com homepage,False
@@ -1543,47 +1543,47 @@ Ismaily,1216,,clubelo.com homepage,False
 Rivers United,1200,,clubelo.com homepage,False
 APR FC,1200,,clubelo.com homepage,False
 Gor Mahia,1194,,clubelo.com homepage,False
-Teungueth,1166,,clubelo.com homepage,False
+Teungueth,1165,,clubelo.com homepage,False
 Stade Abidjan,1146,,clubelo.com homepage,False
-Nigelec,1809,,clubelo.com homepage,True
-Al Merreikh Juba,1648,,clubelo.com homepage,True
+Al Merreikh Juba,1649,,clubelo.com homepage,True
 Asswehly,1580,,clubelo.com homepage,True
-Scottland Mabvuk,1435,,clubelo.com homepage,True
+Scottland Mabvuk,1436,,clubelo.com homepage,True
 Elgeco Plus,1433,,clubelo.com homepage,True
 Silver Strikers,1432,,clubelo.com homepage,True
 Ethiopian Medhin,1390,,clubelo.com homepage,True
 Remo Stars,1383,,clubelo.com homepage,True
 La Cure Waves,1373,,clubelo.com homepage,True
 Al Hilal Benghaz,1350,,clubelo.com homepage,True
-Enugu Rangers,1331,,clubelo.com homepage,True
+Enugu Rangers,1330,,clubelo.com homepage,True
 Sobemap,1330,,clubelo.com homepage,True
 Mlandege,1326,,clubelo.com homepage,True
 Vipers,1323,,clubelo.com homepage,True
 Jaraaf,1268,,clubelo.com homepage,True
+Nigelec,1262,,clubelo.com homepage,True
 Gaborone United,1245,,clubelo.com homepage,True
-Nsingizini,1222,,clubelo.com homepage,True
-Heegan,1203,,clubelo.com homepage,True
+Nsingizini,1223,,clubelo.com homepage,True
+Heegan,1205,,clubelo.com homepage,True
 Black Bulls Mapu,1166,,clubelo.com homepage,True
-Aigles du Congo,1143,,clubelo.com homepage,True
+Aigles du Congo,1142,,clubelo.com homepage,True
 KVZ,1138,,clubelo.com homepage,True
 Petite Rivière N,1136,,clubelo.com homepage,True
 Mangasport,1075,,clubelo.com homepage,True
 Rahimo,1074,,clubelo.com homepage,True
 Mogadishu,1073,,clubelo.com homepage,True
 Zilimadjou,996,,clubelo.com homepage,True
-Medina United,968,,clubelo.com homepage,True
-StarSportAcademy,968,,clubelo.com homepage,True
+Medina United,967,,clubelo.com homepage,True
+StarSportAcademy,966,,clubelo.com homepage,True
 AS Port,927,,clubelo.com homepage,True
-Sidama Bunna,895,,clubelo.com homepage,True
+Sidama Bunna,894,,clubelo.com homepage,True
 Aigle Noir,894,,clubelo.com homepage,True
 Kenya Police,886,,clubelo.com homepage,True
-CFFA,855,,clubelo.com homepage,True
+CFFA,853,,clubelo.com homepage,True
 Foresters,849,,clubelo.com homepage,True
-D15deAgosto,846,,clubelo.com homepage,True
+D15deAgosto,845,,clubelo.com homepage,True
 Mighty Wanderers,838,,clubelo.com homepage,True
 Bibiani Gold Sta,810,,clubelo.com homepage,True
-Aiglons N'Djamen,682,,clubelo.com homepage,True
-Lijabatho,625,,clubelo.com homepage,True
+Aiglons N'Djamen,680,,clubelo.com homepage,True
+Lijabatho,624,,clubelo.com homepage,True
 Canchungo,566,,clubelo.com homepage,True
 CÔTCôte d'Or,542,,clubelo.com homepage,True
 African Stars,1074,,clubelo.com homepage,False
