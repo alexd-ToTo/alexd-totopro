@@ -1,13 +1,68 @@
 {
-  "date": "2026-12-31",
+  "date": "2027-01-01",
   "timezone": "Europe/Paris",
-  "generated_at": "2026-12-31T03:46:03.312839+00:00",
-  "generated_at_turkey": "2026-12-31T06:46:03.312857+03:00",
+  "generated_at": "2027-01-01T03:50:13.434431+00:00",
+  "generated_at_turkey": "2027-01-01T06:50:13.434447+03:00",
   "source": "ForeSportia",
-  "data_version": "2b24e2034177204c444bc93bd2a8723b11029a61305611805828c6f7e22e2e20",
-  "api_matches_received": 0,
-  "count": 0,
+  "data_version": "b84a2fd663a3371a64aa36c492612895743a0bbb1ac8b9fa34924e492bbd4356",
+  "api_matches_received": 1,
+  "count": 1,
   "skipped": 0,
-  "diagnostic": "API returned an empty matches array",
-  "matches": []
+  "diagnostic": "OK: matches received",
+  "matches": [
+    {
+      "home": "Leeds United",
+      "away": "FC Everton",
+      "source": "ForeSportia",
+      "source_match_id": "fsm:v1:02fb0d02462f8c762e6decaae1d2b4307a9f98c257461d94ffb4150983704e84",
+      "kickoff": "2027-01-01T20:00:00Z",
+      "competition": "Premier League",
+      "league": {
+        "id": null,
+        "code": "PREMIER_LEAGUE",
+        "name": "Premier League",
+        "country": "England"
+      },
+      "ext_probs": [
+        45.5,
+        31.39,
+        23.11
+      ],
+      "entropy": 1.53004,
+      "probability_uncertainty": null,
+      "confidence": {
+        "score": 0.494328
+      },
+      "context": {
+        "friendly": false,
+        "neutral_venue": false,
+        "knockout": false,
+        "group_stage": false,
+        "first_leg": false,
+        "second_leg": false,
+        "final": false,
+        "stage": null
+      },
+      "ranking": null,
+      "status": "scheduled",
+      "availability": {
+        "context.stage": "starter_required",
+        "likely_scores": "starter_required"
+      },
+      "markets": {
+        "btts": 0.5507,
+        "over_2_5": 0.4887,
+        "under_2_5": 0.5113,
+        "dnb_home": 0.6632,
+        "dnb_away": 0.3368,
+        "double_chance_1x": 0.7689,
+        "double_chance_x2": 0.545,
+        "double_chance_12": 0.6861
+      },
+      "pick": {
+        "outcome": "home",
+        "probability": 0.455
+      }
+    }
+  ]
 }
