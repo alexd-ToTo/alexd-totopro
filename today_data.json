@@ -1,21 +1,21 @@
 {
-  "date": "2027-01-01",
+  "date": "2027-01-02",
   "timezone": "Europe/Paris",
-  "generated_at": "2027-01-01T03:50:13.434431+00:00",
-  "generated_at_turkey": "2027-01-01T06:50:13.434447+03:00",
+  "generated_at": "2027-01-02T03:40:57.016539+00:00",
+  "generated_at_turkey": "2027-01-02T06:40:57.016555+03:00",
   "source": "ForeSportia",
-  "data_version": "b84a2fd663a3371a64aa36c492612895743a0bbb1ac8b9fa34924e492bbd4356",
-  "api_matches_received": 1,
-  "count": 1,
+  "data_version": "73c15ef85f3cf5c37eeda51a199e2a398dcf0375ad54e5762daf2f59734c9b66",
+  "api_matches_received": 7,
+  "count": 7,
   "skipped": 0,
   "diagnostic": "OK: matches received",
   "matches": [
     {
-      "home": "Leeds United",
-      "away": "FC Everton",
+      "home": "Brighton & Hove Albion",
+      "away": "Manchester United",
       "source": "ForeSportia",
-      "source_match_id": "fsm:v1:02fb0d02462f8c762e6decaae1d2b4307a9f98c257461d94ffb4150983704e84",
-      "kickoff": "2027-01-01T20:00:00Z",
+      "source_match_id": "fsm:v1:5404720dbdcfb0ee837384b625387a354e3d5fa90287ac7ce82c17b3eaddbf14",
+      "kickoff": "2027-01-02T12:30:00Z",
       "competition": "Premier League",
       "league": {
         "id": null,
@@ -24,14 +24,14 @@
         "country": "England"
       },
       "ext_probs": [
-        45.5,
-        31.39,
-        23.11
+        51.58,
+        26.48,
+        21.94
       ],
-      "entropy": 1.53004,
+      "entropy": 1.4804,
       "probability_uncertainty": null,
       "confidence": {
-        "score": 0.494328
+        "score": 0.591642
       },
       "context": {
         "friendly": false,
@@ -50,18 +50,342 @@
         "likely_scores": "starter_required"
       },
       "markets": {
-        "btts": 0.5507,
-        "over_2_5": 0.4887,
-        "under_2_5": 0.5113,
-        "dnb_home": 0.6632,
-        "dnb_away": 0.3368,
-        "double_chance_1x": 0.7689,
-        "double_chance_x2": 0.545,
-        "double_chance_12": 0.6861
+        "btts": 0.5448,
+        "over_2_5": 0.5651,
+        "under_2_5": 0.4349,
+        "dnb_home": 0.7016,
+        "dnb_away": 0.2984,
+        "double_chance_1x": 0.7806,
+        "double_chance_x2": 0.4842,
+        "double_chance_12": 0.7352
       },
       "pick": {
         "outcome": "home",
-        "probability": 0.455
+        "probability": 0.5158
+      }
+    },
+    {
+      "home": "Arsenal FC",
+      "away": "Ipswich Town",
+      "source": "ForeSportia",
+      "source_match_id": "fsm:v1:14f21ce07ccee0d7a050965d8bd1c21ebc36351950719f21a75c2f2dda3d3fda",
+      "kickoff": "2027-01-02T15:00:00Z",
+      "competition": "Premier League",
+      "league": {
+        "id": null,
+        "code": "PREMIER_LEAGUE",
+        "name": "Premier League",
+        "country": "England"
+      },
+      "ext_probs": [
+        80.268,
+        14.8115,
+        4.9205
+      ],
+      "entropy": 0.87642,
+      "probability_uncertainty": null,
+      "confidence": {
+        "score": 0.738298
+      },
+      "context": {
+        "friendly": false,
+        "neutral_venue": false,
+        "knockout": false,
+        "group_stage": false,
+        "first_leg": false,
+        "second_leg": false,
+        "final": false,
+        "stage": null
+      },
+      "ranking": null,
+      "status": "scheduled",
+      "availability": {
+        "context.stage": "starter_required",
+        "likely_scores": "starter_required"
+      },
+      "markets": {
+        "btts": 0.5106,
+        "over_2_5": 0.566,
+        "under_2_5": 0.434,
+        "dnb_home": 0.9422,
+        "dnb_away": 0.0578,
+        "double_chance_1x": 0.9508,
+        "double_chance_x2": 0.1974,
+        "double_chance_12": 0.8519
+      },
+      "pick": {
+        "outcome": "home",
+        "probability": 0.8026
+      }
+    },
+    {
+      "home": "AFC Sunderland",
+      "away": "Hull City",
+      "source": "ForeSportia",
+      "source_match_id": "fsm:v1:4edc66e4f602d73671eb23a975be749f913fc3a28da7ae21b697d44269287ef9",
+      "kickoff": "2027-01-02T15:00:00Z",
+      "competition": "Premier League",
+      "league": {
+        "id": null,
+        "code": "PREMIER_LEAGUE",
+        "name": "Premier League",
+        "country": "England"
+      },
+      "ext_probs": [
+        28.2428,
+        33.8134,
+        37.9438
+      ],
+      "entropy": 1.57459,
+      "probability_uncertainty": null,
+      "confidence": {
+        "score": 0.394762
+      },
+      "context": {
+        "friendly": false,
+        "neutral_venue": false,
+        "knockout": false,
+        "group_stage": false,
+        "first_leg": false,
+        "second_leg": false,
+        "final": false,
+        "stage": null
+      },
+      "ranking": null,
+      "status": "scheduled",
+      "availability": {
+        "context.stage": "starter_required",
+        "likely_scores": "starter_required"
+      },
+      "markets": {
+        "btts": 0.5134,
+        "over_2_5": 0.4901,
+        "under_2_5": 0.5099,
+        "dnb_home": 0.4267,
+        "dnb_away": 0.5733,
+        "double_chance_1x": 0.6206,
+        "double_chance_x2": 0.7176,
+        "double_chance_12": 0.6619
+      },
+      "pick": {
+        "outcome": "away",
+        "probability": 0.3794
+      }
+    },
+    {
+      "home": "FC Liverpool",
+      "away": "Coventry City",
+      "source": "ForeSportia",
+      "source_match_id": "fsm:v1:61224714369c9b3cb97d2dcf706d5a321240f6a047277c42027dcac80664196d",
+      "kickoff": "2027-01-02T15:00:00Z",
+      "competition": "Premier League",
+      "league": {
+        "id": null,
+        "code": "PREMIER_LEAGUE",
+        "name": "Premier League",
+        "country": "England"
+      },
+      "ext_probs": [
+        73.2973,
+        17.7918,
+        8.9109
+      ],
+      "entropy": 1.08248,
+      "probability_uncertainty": null,
+      "confidence": {
+        "score": 0.828571
+      },
+      "context": {
+        "friendly": false,
+        "neutral_venue": false,
+        "knockout": false,
+        "group_stage": false,
+        "first_leg": false,
+        "second_leg": false,
+        "final": false,
+        "stage": null
+      },
+      "ranking": null,
+      "status": "scheduled",
+      "availability": {
+        "context.stage": "starter_required",
+        "likely_scores": "starter_required"
+      },
+      "markets": {
+        "btts": 0.511,
+        "over_2_5": 0.5366,
+        "under_2_5": 0.4634,
+        "dnb_home": 0.8916,
+        "dnb_away": 0.1084,
+        "double_chance_1x": 0.9109,
+        "double_chance_x2": 0.2671,
+        "double_chance_12": 0.8221
+      },
+      "pick": {
+        "outcome": "home",
+        "probability": 0.7329
+      }
+    },
+    {
+      "home": "Nottingham Forest",
+      "away": "FC Fulham",
+      "source": "ForeSportia",
+      "source_match_id": "fsm:v1:a7d7ba58c7d505f4cbb15781c1a00b1497baecf499a40b95c111f3ac295ed191",
+      "kickoff": "2027-01-02T15:00:00Z",
+      "competition": "Premier League",
+      "league": {
+        "id": null,
+        "code": "PREMIER_LEAGUE",
+        "name": "Premier League",
+        "country": "England"
+      },
+      "ext_probs": [
+        40.85,
+        31.24,
+        27.91
+      ],
+      "entropy": 1.56585,
+      "probability_uncertainty": null,
+      "confidence": {
+        "score": 0.421039
+      },
+      "context": {
+        "friendly": false,
+        "neutral_venue": false,
+        "knockout": false,
+        "group_stage": false,
+        "first_leg": false,
+        "second_leg": false,
+        "final": false,
+        "stage": null
+      },
+      "ranking": null,
+      "status": "scheduled",
+      "availability": {
+        "context.stage": "starter_required",
+        "likely_scores": "starter_required"
+      },
+      "markets": {
+        "btts": 0.5796,
+        "over_2_5": 0.4773,
+        "under_2_5": 0.5227,
+        "dnb_home": 0.5941,
+        "dnb_away": 0.4059,
+        "double_chance_1x": 0.7209,
+        "double_chance_x2": 0.5915,
+        "double_chance_12": 0.6876
+      },
+      "pick": {
+        "outcome": "home",
+        "probability": 0.4085
+      }
+    },
+    {
+      "home": "FC Brentford",
+      "away": "Crystal Palace",
+      "source": "ForeSportia",
+      "source_match_id": "fsm:v1:f93220f8465e6f0a08b8d1900c5e32d00c252da4a86d002c990a0264b13c3870",
+      "kickoff": "2027-01-02T15:00:00Z",
+      "competition": "Premier League",
+      "league": {
+        "id": null,
+        "code": "PREMIER_LEAGUE",
+        "name": "Premier League",
+        "country": "England"
+      },
+      "ext_probs": [
+        50.49,
+        27.33,
+        22.18
+      ],
+      "entropy": 1.49116,
+      "probability_uncertainty": null,
+      "confidence": {
+        "score": 0.57438
+      },
+      "context": {
+        "friendly": false,
+        "neutral_venue": false,
+        "knockout": false,
+        "group_stage": false,
+        "first_leg": false,
+        "second_leg": false,
+        "final": false,
+        "stage": null
+      },
+      "ranking": null,
+      "status": "scheduled",
+      "availability": {
+        "context.stage": "starter_required",
+        "likely_scores": "starter_required"
+      },
+      "markets": {
+        "btts": 0.5433,
+        "over_2_5": 0.5858,
+        "under_2_5": 0.4142,
+        "dnb_home": 0.6948,
+        "dnb_away": 0.3052,
+        "double_chance_1x": 0.7782,
+        "double_chance_x2": 0.4951,
+        "double_chance_12": 0.7267
+      },
+      "pick": {
+        "outcome": "home",
+        "probability": 0.5049
+      }
+    },
+    {
+      "home": "AFC Bournemouth",
+      "away": "Aston Villa",
+      "source": "ForeSportia",
+      "source_match_id": "fsm:v1:420f825b0c5b7efb0d060fa35c5931d3aec36708e9a0c76ea7456e00a84d1049",
+      "kickoff": "2027-01-02T17:30:00Z",
+      "competition": "Premier League",
+      "league": {
+        "id": null,
+        "code": "PREMIER_LEAGUE",
+        "name": "Premier League",
+        "country": "England"
+      },
+      "ext_probs": [
+        32.16,
+        28.51,
+        39.33
+      ],
+      "entropy": 1.57201,
+      "probability_uncertainty": null,
+      "confidence": {
+        "score": 0.398584
+      },
+      "context": {
+        "friendly": false,
+        "neutral_venue": false,
+        "knockout": false,
+        "group_stage": false,
+        "first_leg": false,
+        "second_leg": false,
+        "final": false,
+        "stage": null
+      },
+      "ranking": null,
+      "status": "scheduled",
+      "availability": {
+        "context.stage": "starter_required",
+        "likely_scores": "starter_required"
+      },
+      "markets": {
+        "btts": 0.608,
+        "over_2_5": 0.5413,
+        "under_2_5": 0.4587,
+        "dnb_home": 0.4499,
+        "dnb_away": 0.5501,
+        "double_chance_1x": 0.6067,
+        "double_chance_x2": 0.6784,
+        "double_chance_12": 0.7149
+      },
+      "pick": {
+        "outcome": "away",
+        "probability": 0.3933
       }
     }
   ]
